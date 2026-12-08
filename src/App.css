@@ -80,7 +80,7 @@
 
 .nav-btn {
   background-color: transparent;
-  color: var(--cor-texto-suave);
+  color: #8A8A8A;
   border: 1px solid transparent;
   padding: 6px 12px;
   border-radius: 6px;
@@ -92,14 +92,14 @@
 }
 
 .nav-btn:hover {
-  color: var(--cor-texto-principal);
-  background-color: var(--cor-hover);
+  background-color: #1A1A1A;
+  color: #E5E5E5;
 }
 
 .nav-btn.ativo {
-  background-color: var(--cor-destaque-fundo);
-  color: var(--cor-destaque-claro);
-  border-color: var(--cor-destaque-borda);
+  background-color: #22252A;
+  color: #F5F5F5;
+  border-color: #32363E;
 }
 
 .nav-btn:focus-visible {
@@ -377,9 +377,9 @@
 }
 
 .botao-novo-projeto {
-  background-color: var(--cor-acao-primaria);
-  color: var(--cor-acao-primaria-texto);
-  border: 1px solid var(--cor-acao-primaria);
+  background-color: #2563EB;
+  color: #FFFFFF;
+  border: 1px solid #2563EB;
   padding: 9px 16px;
   min-height: 38px;
   border-radius: 6px;
@@ -391,8 +391,8 @@
 }
 
 .botao-novo-projeto:hover {
-  background-color: var(--cor-acao-primaria-hover);
-  border-color: var(--cor-acao-primaria-hover);
+  background-color: #3B82F6;
+  border-color: #3B82F6;
 }
 
 .botao-novo-projeto:focus-visible {
@@ -441,9 +441,9 @@ dialog::backdrop {
 }
 
 .botao-fechar-modal {
-  background-color: var(--cor-botao-secundario);
-  border: 1px solid var(--cor-borda-secundaria);
-  color: var(--cor-texto-botao-sec);
+  background-color: #1A1A1A;
+  border: 1px solid #2E2E2E;
+  color: #E5E5E5;
   width: 32px;
   height: 32px;
   border-radius: 6px;
@@ -452,11 +452,13 @@ dialog::backdrop {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 
 .botao-fechar-modal:hover {
-  background-color: var(--cor-hover);
-  color: var(--cor-texto-principal);
+  background-color: #242424;
+  border-color: #3E3E3E;
+  color: #F5F5F5;
 }
 
 .botao-fechar-modal:focus-visible {
@@ -540,19 +542,22 @@ dialog::backdrop {
 }
 
 .botao-add-funcionalidade {
-  background-color: var(--cor-botao-secundario);
-  color: var(--cor-texto-botao-sec);
-  border: 1px solid var(--cor-borda-secundaria);
+  background-color: #1A1A1A;
+  color: #E5E5E5;
+  border: 1px solid #2E2E2E;
   padding: 6px 12px;
   border-radius: 6px;
   font-family: inherit;
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 
 .botao-add-funcionalidade:hover:not(:disabled) {
-  background-color: var(--cor-hover);
+  background-color: #242424;
+  border-color: #3E3E3E;
+  color: #F5F5F5;
 }
 
 .botao-add-funcionalidade:disabled {
@@ -588,18 +593,18 @@ dialog::backdrop {
 }
 
 .opcao-membro-alocado:hover {
-  background-color: var(--cor-hover);
+  background-color: #242424;
 }
 
 .opcao-membro-alocado:has(.checkbox-membro:checked) {
-  --membro-bg: var(--cor-destaque-fundo);
-  --membro-borda: var(--cor-destaque);
+  --membro-bg: #22252A;
+  --membro-borda: #3B82F6;
 }
 
 @supports not selector(:has(*)) {
   .opcao-membro-alocado.is-active {
-    --membro-bg: var(--cor-destaque-fundo);
-    --membro-borda: var(--cor-destaque);
+    --membro-bg: #22252A;
+    --membro-borda: #3B82F6;
   }
 }
 
@@ -650,17 +655,22 @@ dialog::backdrop {
 }
 
 .botao-remover-funcionalidade {
-  background-color: var(--cor-superficie);
-  color: var(--cor-erro-texto);
-  border: 1px solid var(--cor-borda);
+  background-color: #1A1A1A;
+  color: #8A8A8A;
+  border: 1px solid #2E2E2E;
   padding: 0 12px;
   border-radius: 6px;
+  font-family: inherit;
   font-size: 12px;
+  font-weight: 500;
   cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 
 .botao-remover-funcionalidade:hover {
-  background-color: var(--cor-elemento);
+  background-color: #242424;
+  border-color: #DA3633;
+  color: #F85149;
 }
 
 .mensagem-erro-form {
@@ -680,36 +690,40 @@ dialog::backdrop {
 }
 
 .botao-cancelar {
-  background-color: var(--cor-botao-secundario);
-  color: var(--cor-texto-botao-sec);
-  border: 1px solid var(--cor-borda-secundaria);
+  background-color: #1A1A1A;
+  color: #E5E5E5;
+  border: 1px solid #2E2E2E;
   padding: 9px 16px;
   border-radius: 6px;
   font-family: inherit;
   font-size: 13.5px;
   font-weight: 500;
   cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 
 .botao-cancelar:hover {
-  background-color: var(--cor-hover);
+  background-color: #242424;
+  border-color: #3E3E3E;
+  color: #F5F5F5;
 }
 
 .botao-salvar-projeto {
-  background-color: var(--cor-acao-primaria);
-  color: var(--cor-acao-primaria-texto);
-  border: 1px solid var(--cor-acao-primaria);
+  background-color: #2563EB;
+  color: #FFFFFF;
+  border: 1px solid #2563EB;
   padding: 9px 18px;
   border-radius: 6px;
   font-family: inherit;
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
 }
 
 .botao-salvar-projeto:hover {
-  background-color: var(--cor-acao-primaria-hover);
-  border-color: var(--cor-acao-primaria-hover);
+  background-color: #3B82F6;
+  border-color: #3B82F6;
 }
 
 .grid-projetos {
@@ -748,21 +762,22 @@ dialog::backdrop {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background-color: var(--cor-botao-secundario);
-  color: var(--cor-texto-botao-sec);
-  border: 1px solid var(--cor-borda-secundaria);
+  background-color: #1A1A1A;
+  color: #E5E5E5;
+  border: 1px solid #2E2E2E;
   border-radius: 6px;
   padding: 3px 9px;
   font-size: 12px;
   font-weight: 500;
   font-family: inherit;
   cursor: pointer;
-  transition: background-color 0.15s, color 0.15s;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 
 .btn-editar-projeto:hover {
-  background-color: var(--cor-hover);
-  color: var(--cor-texto-principal);
+  background-color: #242424;
+  border-color: #3E3E3E;
+  color: #F5F5F5;
 }
 
 .btn-editar-projeto:focus-visible {
@@ -931,37 +946,40 @@ dialog::backdrop {
 }
 
 .btn-salvar-preco {
-  background-color: var(--cor-acao-primaria);
-  color: var(--cor-acao-primaria-texto);
-  border: 1px solid var(--cor-acao-primaria);
+  background-color: #2563EB;
+  color: #FFFFFF;
+  border: 1px solid #2563EB;
   border-radius: 6px;
   padding: 6px 10px;
   font-family: inherit;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
 }
 
 .btn-salvar-preco:hover {
-  background-color: var(--cor-acao-primaria-hover);
-  border-color: var(--cor-acao-primaria-hover);
+  background-color: #3B82F6;
+  border-color: #3B82F6;
 }
 
 .btn-cancelar-preco {
-  background-color: var(--cor-botao-secundario);
-  color: var(--cor-texto-botao-sec);
-  border: 1px solid var(--cor-borda-secundaria);
+  background-color: #1A1A1A;
+  color: #E5E5E5;
+  border: 1px solid #2E2E2E;
   border-radius: 6px;
   padding: 6px 10px;
   font-family: inherit;
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 
 .btn-cancelar-preco:hover {
-  background-color: var(--cor-hover);
-  color: var(--cor-texto-principal);
+  background-color: #242424;
+  border-color: #3E3E3E;
+  color: #F5F5F5;
 }
 
 .acoes-card-projeto {
@@ -971,21 +989,22 @@ dialog::backdrop {
 }
 
 .botao-detalhes {
-  background-color: var(--cor-botao-secundario);
-  color: var(--cor-texto-botao-sec);
-  border: 1px solid var(--cor-borda-secundaria);
+  background-color: #1A1A1A;
+  color: #E5E5E5;
+  border: 1px solid #2E2E2E;
   padding: 9px 10px;
   border-radius: 6px;
   font-family: inherit;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.15s, color 0.15s;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 
 .botao-detalhes:hover {
-  background-color: var(--cor-hover);
-  color: var(--cor-texto-principal);
+  background-color: #242424;
+  border-color: #3E3E3E;
+  color: #F5F5F5;
 }
 
 .botao-entrega-status {
@@ -1003,26 +1022,27 @@ dialog::backdrop {
 }
 
 .botao-entrega-status.entregar {
-  background-color: var(--cor-botao-secundario);
-  color: var(--cor-texto-secundario);
-  border: 1px solid var(--cor-borda-secundaria);
+  background-color: #1A1A1A;
+  border: 1px solid #2E2E2E;
+  color: #3FB950;
 }
 
 .botao-entrega-status.entregar:hover {
-  background-color: var(--cor-hover);
-  border-color: var(--cor-sucesso-borda-hover);
-  color: var(--cor-sucesso);
+  background-color: #242424;
+  border-color: #2EA043;
+  color: #56D364;
 }
 
 .botao-entrega-status.em-andamento {
-  background-color: var(--cor-botao-secundario);
-  color: var(--cor-texto-botao-sec);
-  border: 1px solid var(--cor-borda-secundaria);
+  background-color: #1A1A1A;
+  border: 1px solid #2E2E2E;
+  color: #8A8A8A;
 }
 
 .botao-entrega-status.em-andamento:hover {
-  background-color: var(--cor-hover);
-  color: var(--cor-texto-principal);
+  background-color: #242424;
+  border-color: #3E3E3E;
+  color: #F5F5F5;
 }
 
 .topo-detalhes-acoes {
@@ -1035,9 +1055,9 @@ dialog::backdrop {
 
 .botao-voltar {
   align-self: flex-start;
-  background-color: var(--cor-botao-secundario);
-  color: var(--cor-texto-botao-sec);
-  border: 1px solid var(--cor-borda-secundaria);
+  background-color: #1A1A1A;
+  color: #E5E5E5;
+  border: 1px solid #2E2E2E;
   padding: 7px 12px;
   border-radius: 6px;
   font-family: inherit;
@@ -1047,12 +1067,13 @@ dialog::backdrop {
   align-items: center;
   gap: 6px;
   cursor: pointer;
-  transition: background-color 0.15s, color 0.15s;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 
 .botao-voltar:hover {
-  background-color: var(--cor-hover);
-  color: var(--cor-texto-principal);
+  background-color: #242424;
+  border-color: #3E3E3E;
+  color: #F5F5F5;
 }
 
 .titulo-com-badge {
@@ -1103,24 +1124,25 @@ dialog::backdrop {
 }
 
 .botao-adicionar-tarefa {
-  background-color: var(--cor-botao-secundario);
-  color: var(--cor-texto-botao-sec);
-  border: 1px solid var(--cor-borda-secundaria);
+  background-color: #2563EB;
+  color: #FFFFFF;
+  border: 1px solid #2563EB;
   padding: 8px 14px;
   border-radius: 6px;
   cursor: pointer;
   font-family: inherit;
-  font-weight: 500;
+  font-weight: 600;
   font-size: 13px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   white-space: nowrap;
+  transition: background-color 0.15s, border-color 0.15s;
 }
 
 .botao-adicionar-tarefa:hover {
-  background-color: var(--cor-hover);
-  color: var(--cor-texto-principal);
+  background-color: #3B82F6;
+  border-color: #3B82F6;
 }
 
 .avatar-mini {
@@ -1332,9 +1354,9 @@ dialog::backdrop {
   gap: 6px;
   padding: 7px 12px;
   border-radius: 6px;
-  border: 1px solid var(--cor-borda-secundaria);
-  background-color: var(--cor-botao-secundario);
-  color: var(--cor-texto-botao-sec);
+  border: 1px solid #2E2E2E;
+  background-color: #1A1A1A;
+  color: #E5E5E5;
   font-family: inherit;
   font-size: 12.5px;
   font-weight: 500;
@@ -1344,8 +1366,9 @@ dialog::backdrop {
 }
 
 .ov-btn-quadro:hover {
-  background-color: var(--cor-hover);
-  color: var(--cor-texto-principal);
+  background-color: #242424;
+  border-color: #3E3E3E;
+  color: #F5F5F5;
 }
 
 .ov-btn-quadro:focus-visible {
@@ -1529,9 +1552,9 @@ dialog::backdrop {
 }
 
 .ov-chip-filtro {
-  background: transparent;
+  background-color: transparent;
   border: 1px solid transparent;
-  color: var(--cor-texto-suave);
+  color: #8A8A8A;
   font-family: inherit;
   font-size: 12px;
   font-weight: 500;
@@ -1551,13 +1574,14 @@ dialog::backdrop {
 }
 
 .ov-chip-filtro:hover {
-  color: var(--cor-texto-secundario);
+  background-color: #1A1A1A;
+  color: #E5E5E5;
 }
 
 .ov-chip-filtro.ativo {
-  background-color: var(--cor-filtro-ativo-fundo);
-  color: var(--cor-texto-principal);
-  border-color: var(--cor-destaque);
+  background-color: #22252A;
+  color: #F5F5F5;
+  border-color: #3B82F6;
 }
 
 .ov-chip-filtro:focus-visible {
@@ -1854,9 +1878,9 @@ dialog::backdrop {
 }
 
 .ov-btn-primario {
-  background-color: var(--cor-acao-primaria);
-  color: var(--cor-acao-primaria-texto);
-  border: 1px solid var(--cor-acao-primaria);
+  background-color: #2563EB;
+  color: #FFFFFF;
+  border: 1px solid #2563EB;
   border-radius: 5px;
   padding: 5px 12px;
   font-family: inherit;
@@ -1867,8 +1891,8 @@ dialog::backdrop {
 }
 
 .ov-btn-primario:hover:not(:disabled) {
-  background-color: var(--cor-acao-primaria-hover);
-  border-color: var(--cor-acao-primaria-hover);
+  background-color: #3B82F6;
+  border-color: #3B82F6;
 }
 
 .ov-btn-primario:disabled,
@@ -2094,21 +2118,22 @@ dialog::backdrop {
 }
 
 .ov-btn-secundario {
-  background-color: var(--cor-botao-secundario);
-  border: 1px solid var(--cor-borda-secundaria);
-  color: var(--cor-texto-botao-sec);
+  background-color: #1A1A1A;
+  border: 1px solid #2E2E2E;
+  color: #E5E5E5;
   border-radius: 5px;
   padding: 5px 11px;
   font-family: inherit;
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.12s, color 0.12s;
+  transition: background-color 0.12s, border-color 0.12s, color 0.12s;
 }
 
 .ov-btn-secundario:hover:not(:disabled) {
-  background-color: var(--cor-hover);
-  color: var(--cor-texto-principal);
+  background-color: #242424;
+  border-color: #3E3E3E;
+  color: #F5F5F5;
 }
 
 /* Alocação da Equipe */
