@@ -1,5 +1,5 @@
 import logoCp2eJr from '../assets/logo-cp2ejr.webp';
-import { MEMBROS_EQUIPE, obterIniciais } from '../data/mockProjects';
+import { MEMBROS_EQUIPE, obterNomeCurto } from '../data/mockProjects';
 
 function Navbar({
   paginaAtual,
@@ -30,15 +30,22 @@ function Navbar({
             className="navbar-marca"
             onClick={irParaDashboard}
           >
-            <img
-              src={logoCp2eJr}
-              alt="Logo CP2eJr"
-              width="806"
-              height="397"
-              className="navbar-logo"
-            />
-            <span className="navbar-divisor" aria-hidden="true" />
-            <span className="navbar-titulo">Projetos Internos</span>
+            <span className="navbar-emblema">
+              <img
+                src={logoCp2eJr}
+                alt="CP2eJr"
+                width="806"
+                height="397"
+                className="navbar-logo"
+              />
+            </span>
+            <span className="navbar-identidade">
+              <span className="navbar-org">CP2eJr</span>
+              <span className="navbar-barra" aria-hidden="true">
+                /
+              </span>
+              <span className="navbar-titulo">Projetos Internos</span>
+            </span>
           </button>
 
           <nav className="navbar-botoes" aria-label="Navegação principal">
@@ -66,10 +73,13 @@ function Navbar({
           className="navbar-usuario"
           title={`${usuarioAtual}${membroAtual ? ` · ${membroAtual.cargo}` : ''}`}
         >
-          <span className="navbar-avatar" aria-hidden="true">
-            {obterIniciais(usuarioAtual)}
+          <span className="navbar-status-ponto" aria-hidden="true" />
+          <span className="navbar-usuario-nome">
+            {obterNomeCurto(usuarioAtual)}
           </span>
-          <span className="navbar-usuario-nome">{usuarioAtual}</span>
+          {membroAtual && (
+            <span className="navbar-usuario-cargo">{membroAtual.cargo}</span>
+          )}
         </div>
       </div>
     </header>

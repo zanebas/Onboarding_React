@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react';
 import { PRIORIDADES } from '../data/mockProjects';
 
 const CLASSES = {
@@ -15,21 +16,30 @@ export function PrioridadeBadge({ prioridade }) {
 }
 
 function PrioridadeSelect({ id, prioridade, onChange, nomeProjeto }) {
+  const classeNivel = CLASSES[prioridade] ?? CLASSES.Média;
+
   return (
-    <select
-      id={id}
-      name="prioridade"
-      className={`select-prioridade ${CLASSES[prioridade] ?? CLASSES.Média}`}
-      value={prioridade}
-      aria-label={`Prioridade do projeto ${nomeProjeto}`}
-      onChange={(e) => onChange(e.target.value)}
-    >
-      {PRIORIDADES.map((nivel) => (
-        <option key={nivel} value={nivel}>
-          {nivel}
-        </option>
-      ))}
-    </select>
+    <div className={`prioridade-select-wrap ${classeNivel}`}>
+      <select
+        id={id}
+        name="prioridade"
+        className="select-prioridade"
+        value={prioridade}
+        aria-label={`Prioridade do projeto ${nomeProjeto}`}
+        onChange={(e) => onChange(e.target.value)}
+      >
+        {PRIORIDADES.map((nivel) => (
+          <option key={nivel} value={nivel}>
+            {nivel}
+          </option>
+        ))}
+      </select>
+      <ChevronDown
+        size={13}
+        className="prioridade-select-seta"
+        aria-hidden="true"
+      />
+    </div>
   );
 }
 

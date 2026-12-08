@@ -14,6 +14,19 @@ import PrioridadeSelect from './PrioridadeSelect';
 
 const MAX_FUNCIONALIDADES = 4;
 
+const PALETA_MEMBROS = ['#4F75FF', '#A78BFA', '#F5B83D', '#34D399', '#38BDF8'];
+
+const COR_POR_MEMBRO = Object.fromEntries(
+  MEMBROS_EQUIPE.map((m, idx) => [
+    m.nome.toLowerCase(),
+    PALETA_MEMBROS[idx % PALETA_MEMBROS.length],
+  ])
+);
+
+function obterCorMembro(nome) {
+  return COR_POR_MEMBRO[String(nome ?? '').toLowerCase()] ?? '#858A96';
+}
+
 const novaFuncionalidade = () => ({ id: null, titulo: '', concluida: false });
 
 function formatarDataInput(valorIso) {
@@ -503,6 +516,7 @@ function Projetos({
       <div className="grid-projetos">
         {ordenarProjetosPorPrioridade(projetos).map((projeto) => {
           const estaEntregue = projeto.status === 'Entregue';
+          const atrasado = estaAtrasado(projeto);
           const editandoEstePreco = editandoPrecoId === projeto.id;
 
           return (
@@ -537,7 +551,12 @@ function Projetos({
 
                   <div className="meta-item-projeto">
                     <dt>Gerente</dt>
-                    <dd>
+                    <dd className="meta-gerente-dd">
+                      <span
+                        className="vg-marca-membro"
+                        style={{ backgroundColor: obterCorMembro(projeto.gerente) }}
+                        aria-hidden="true"
+                      />
                       <span className="meta-texto-truncado" title={projeto.gerente}>
                         {obterNomeCurto(projeto.gerente)}
                       </span>
@@ -547,8 +566,16 @@ function Projetos({
                   <div className="meta-item-projeto">
                     <dt>Entrega</dt>
                     <dd>
-                      <span className="data-entrega">{projeto.dataEntrega}</span>
-                      {estaAtrasado(projeto) && (
+                      <span
+                        className={
+                          atrasado
+                            ? 'data-entrega data-entrega-atrasada'
+                            : 'data-entrega'
+                        }
+                      >
+                        {projeto.dataEntrega}
+                      </span>
+                      {atrasado && (
                         <span className="indicador-atraso">Atrasado</span>
                       )}
                     </dd>

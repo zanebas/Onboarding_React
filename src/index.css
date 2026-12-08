@@ -1,71 +1,80 @@
 /* =========================================================
-   Obsidian Monochrome — Design Tokens & Base
+   CP2eJr — Direção Visual Corporativa & Tokens de Produto
    ========================================================= */
 
 :root {
   color-scheme: dark;
 
-  /* 1. Escala de Fundos e Superfícies (Neutros puros) */
-  --cor-fundo: #0D0D0D;
-  --cor-navbar: #111111;
-  --cor-superficie: #161616;
-  --cor-botao-secundario: #1A1A1A;
-  --cor-superficie-interna: #1F1F1F;
-  --cor-aba-ativa: #242424;
-  --cor-elemento: #1F1F1F;
-  --cor-elemento-hover: #262626;
-  --cor-hover: #262626;
+  /* Tipografia com personalidade própria */
+  --fonte-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --fonte-display: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
 
-  /* 2. Bordas e Divisores */
-  --cor-borda: #2A2A2A;
-  --cor-borda-divisoria: #222222;
-  --cor-borda-secundaria: #2E2E2E;
-  --cor-borda-forte: #2E2E2E;
-  --cor-borda-ativa: #363636;
-  --cor-foco: #525252;
+  /* Superfícies profundas com hierarquia de elevação sem excesso de bordas */
+  --cor-fundo: #09090B;
+  --cor-navbar: rgba(9, 9, 11, 0.84);
+  --cor-superficie-suave: #0F1013;
+  --cor-superficie: #131418;
+  --cor-superficie-elevada: #181A20;
+  --cor-botao-secundario: #17181D;
+  --cor-superficie-interna: #1A1C22;
+  --cor-aba-ativa: #1F1F22;
+  --cor-elemento: #1C1E24;
+  --cor-elemento-hover: #252830;
+  --cor-hover: #17191F;
+  --cor-hover-forte: #22252E;
 
-  /* 3. Hierarquia Tipográfica */
-  --cor-texto-principal: #F5F5F5;
-  --cor-texto-destaque: #F5F5F5;
-  --cor-texto-botao-sec: #E5E5E5;
-  --cor-texto-secundario: #D4D4D4;
-  --cor-texto-suave: #8A8A8A;
-  --cor-texto-apagado: #5C5C5C;
+  /* Linhas sutis (usadas com parcimônia) */
+  --cor-borda: rgba(255, 255, 255, 0.075);
+  --cor-borda-divisoria: rgba(255, 255, 255, 0.045);
+  --cor-borda-secundaria: #282A32;
+  --cor-borda-forte: rgba(255, 255, 255, 0.13);
+  --cor-borda-ativa: #383C47;
+  --cor-foco: #FF5100;
 
-  /* 4. Ações Principais e Destaque (Azul Cobalto Sóbrio) */
-  --cor-acao-primaria: #2563EB;
-  --cor-acao-primaria-hover: #3B82F6;
+  /* Hierarquia tipográfica de alto contraste */
+  --cor-texto-principal: #F4F5F8;
+  --cor-texto-destaque: #FFFFFF;
+  --cor-texto-botao-sec: #E2E4E9;
+  --cor-texto-secundario: #C8CBD4;
+  --cor-texto-suave: #858A96;
+  --cor-texto-apagado: #555964;
+
+  /* Acento principal (Laranja CP2eJr Corporate #FF5100) */
+  --cor-acao-primaria: #FF5100;
+  --cor-acao-primaria-hover: #FF6822;
   --cor-acao-primaria-texto: #FFFFFF;
-  --cor-destaque: #3B82F6;
-  --cor-destaque-claro: #60A5FA;
-  --cor-destaque-fundo: rgba(59, 130, 246, 0.14);
-  --cor-destaque-borda: rgba(59, 130, 246, 0.3);
-  --cor-filtro-ativo-fundo: #22252A;
-  --cor-progresso-padrao: #3B82F6;
-  --cor-selecao-fundo: #1F1F1F;
+  --cor-destaque: #FF5100;
+  --cor-destaque-claro: #FF7333;
+  --cor-destaque-fundo: rgba(255, 81, 0, 0.13);
+  --cor-destaque-borda: rgba(255, 81, 0, 0.34);
+  --cor-progresso-padrao: #FF5100;
 
-  /* 5. Cores Semânticas (Status, Prioridade e Alertas) */
-  --cor-sucesso: #3FB950;
-  --cor-sucesso-borda-hover: #238636;
-  --cor-sucesso-fundo: rgba(63, 185, 80, 0.12);
-  --cor-sucesso-borda: rgba(63, 185, 80, 0.3);
+  /* Semântica refinada */
+  --cor-sucesso: #34D399;
+  --cor-sucesso-borda-hover: #059669;
+  --cor-sucesso-fundo: rgba(52, 211, 153, 0.1);
+  --cor-sucesso-borda: rgba(52, 211, 153, 0.24);
 
-  --cor-aviso: #E3B341;
-  --cor-aviso-fundo: rgba(227, 179, 65, 0.12);
+  --cor-aviso: #F5B83D;
+  --cor-aviso-fundo: rgba(245, 184, 61, 0.1);
 
-  --cor-perigo: #F85149;
-  --cor-atraso-texto: #F85149;
-  --cor-atraso-fundo: rgba(248, 81, 73, 0.12);
-  --cor-atraso-borda: rgba(248, 81, 73, 0.3);
+  --cor-perigo: #F97066;
+  --cor-atraso-texto: #F97066;
+  --cor-atraso-fundo: rgba(249, 112, 102, 0.1);
+  --cor-atraso-borda: rgba(249, 112, 102, 0.24);
 
-  --cor-erro-texto: #F85149;
-  --cor-erro-fundo: rgba(248, 81, 73, 0.12);
-  --cor-erro-borda: rgba(248, 81, 73, 0.3);
+  --cor-erro-texto: #F97066;
+  --cor-erro-fundo: rgba(249, 112, 102, 0.1);
+  --cor-erro-borda: rgba(249, 112, 102, 0.25);
 
-  --cor-curtida-texto: #F85149;
+  --cor-curtida-texto: #F97066;
 
-  --sombra-card: 0 1px 2px rgba(0, 0, 0, 0.45);
-  --cor-backdrop: rgba(0, 0, 0, 0.8);
+  /* Profundidade e movimento */
+  --sombra-card: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 8px 24px -12px rgba(0, 0, 0, 0.65);
+  --sombra-painel: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 16px 40px -16px rgba(0, 0, 0, 0.75);
+  --cor-backdrop: rgba(4, 4, 6, 0.82);
+  --transicao-rapida: 140ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transicao-suave: 240ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 *,
@@ -78,12 +87,22 @@
 
 body {
   background-color: var(--cor-fundo);
+  background-image: radial-gradient(
+    ellipse 90% 420px at 50% -140px,
+    rgba(255, 81, 0, 0.055),
+    transparent 70%
+  );
+  background-repeat: no-repeat;
   color: var(--cor-texto-principal);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  font-family: var(--fonte-ui);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   line-height: 1.5;
+}
+
+::selection {
+  background-color: rgba(255, 81, 0, 0.28);
+  color: #FFFFFF;
 }
 
 input::placeholder,

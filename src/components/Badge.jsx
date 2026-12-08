@@ -7,7 +7,12 @@ function Badge({ status }) {
     classeCor = 'badge badge-verde';
   }
 
-  return <span className={classeCor}>{status}</span>;
+  return (
+    <span className={classeCor}>
+      <span className="badge-indicador" aria-hidden="true" />
+      <span>{status}</span>
+    </span>
+  );
 }
 
 export default Badge;

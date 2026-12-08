@@ -1,7 +1,16 @@
 import { useState } from 'react';
 import { ArrowLeft, Check, Pencil, Plus, RotateCcw } from 'lucide-react';
+import { MEMBROS_EQUIPE, obterNomeCurto } from '../data/mockProjects';
 import Badge from './Badge';
 import PrioridadeSelect from './PrioridadeSelect';
+
+const PALETA_MEMBROS = ['#4F75FF', '#A78BFA', '#F5B83D', '#34D399', '#38BDF8'];
+const COR_POR_MEMBRO = Object.fromEntries(
+  MEMBROS_EQUIPE.map((m, idx) => [
+    m.nome.toLowerCase(),
+    PALETA_MEMBROS[idx % PALETA_MEMBROS.length],
+  ])
+);
 
 function ProjetoDetalhes({
   projeto,
@@ -36,10 +45,16 @@ function ProjetoDetalhes({
   return (
     <div className="pagina">
       <div className="topo-detalhes-acoes">
-        <button type="button" className="botao-voltar" onClick={onVoltar}>
-          <ArrowLeft size={14} aria-hidden="true" />
-          <span>Voltar para Projetos</span>
-        </button>
+        <div className="detalhes-trilha-nav">
+          <button type="button" className="botao-voltar" onClick={onVoltar}>
+            <ArrowLeft size={14} aria-hidden="true" />
+            <span>Projetos</span>
+          </button>
+          <span className="detalhes-trilha-barra" aria-hidden="true">
+            /
+          </span>
+          <span className="detalhes-trilha-atual">{projeto.nome}</span>
+        </div>
 
         <button
           type="button"
@@ -80,7 +95,9 @@ function ProjetoDetalhes({
 
         <div className="detalhes-celula">
           <span className="resumo-rotulo">Gerente responsável</span>
-          <strong className="detalhes-valor">{projeto.gerente}</strong>
+          <strong className="detalhes-valor" title={projeto.gerente}>
+            {obterNomeCurto(projeto.gerente)}
+          </strong>
         </div>
 
         <div className="detalhes-celula">
@@ -153,19 +170,29 @@ function ProjetoDetalhes({
       </section>
 
       {projeto.membrosAlocados?.length > 0 && (
-        <section className="painel-plano" aria-labelledby="titulo-alocados">
-          <div className="painel-plano-topo">
-            <div className="painel-titulo-grupo">
-              <h2 id="titulo-alocados">Pessoas alocadas</h2>
-              <span className="contador-discreto">
-                {projeto.membrosAlocados.length}
-              </span>
-            </div>
+        <section className="detalhes-equipe-faixa" aria-labelledby="titulo-alocados">
+          <div className="detalhes-equipe-rotulo">
+            <h2 id="titulo-alocados">Pessoas alocadas</h2>
+            <span className="contador-discreto">
+              {projeto.membrosAlocados.length}
+            </span>
           </div>
           <div className="detalhes-membros-box">
             {projeto.membrosAlocados.map((nomeMembro) => (
-              <span key={nomeMembro} className="equipe-projeto-chip">
-                {nomeMembro}
+              <span
+                key={nomeMembro}
+                className="detalhes-membro-item"
+                title={nomeMembro}
+              >
+                <span
+                  className="vg-marca-membro"
+                  style={{
+                    backgroundColor:
+                      COR_POR_MEMBRO[nomeMembro.toLowerCase()] ?? '#858A96',
+                  }}
+                  aria-hidden="true"
+                />
+                <span>{obterNomeCurto(nomeMembro)}</span>
               </span>
             ))}
           </div>

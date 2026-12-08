@@ -1,15 +1,8 @@
 import { useState } from 'react';
-import {
-  AlertCircle,
-  ArrowRight,
-  CheckCircle2,
-  Heart,
-  MessageSquare,
-} from 'lucide-react';
+import { ArrowRight, Heart, MessageSquare } from 'lucide-react';
 import {
   MEMBROS_EQUIPE,
   estaAtrasado,
-  obterIniciais,
   obterNomeCurto,
   ordenarProjetosPorPrioridade,
 } from '../data/mockProjects';
@@ -17,6 +10,74 @@ import {
 const CARGO_POR_NOME = Object.fromEntries(
   MEMBROS_EQUIPE.map((m) => [m.nome.toLowerCase(), m.cargo])
 );
+
+const PALETA_MEMBROS = ['#4F75FF', '#A78BFA', '#F5B83D', '#34D399', '#38BDF8'];
+
+const COR_POR_MEMBRO = Object.fromEntries(
+  MEMBROS_EQUIPE.map((m, idx) => [
+    m.nome.toLowerCase(),
+    PALETA_MEMBROS[idx % PALETA_MEMBROS.length],
+  ])
+);
+
+function obterCorMembro(nome) {
+  return COR_POR_MEMBRO[String(nome ?? '').toLowerCase()] ?? '#858A96';
+}
+
+function AnelExecucao({ valor, nomeProjeto }) {
+  const pct = Math.max(0, Math.min(100, valor ?? 0));
+  const raio = 6.5;
+  const circunferencia = 2 * Math.PI * raio;
+  const deslocamento = circunferencia - (pct / 100) * circunferencia;
+  const concluido = pct === 100;
+
+  return (
+    <div
+      className="vg-execucao"
+      role="progressbar"
+      aria-valuenow={pct}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-label={`Progresso de ${nomeProjeto}`}
+    >
+      <svg
+        className="vg-anel-svg"
+        width="18"
+        height="18"
+        viewBox="0 0 18 18"
+        aria-hidden="true"
+      >
+        <circle
+          className="vg-anel-trilha"
+          cx="9"
+          cy="9"
+          r={raio}
+          fill="none"
+          strokeWidth="2"
+        />
+        {pct > 0 && (
+          <circle
+            className={
+              concluido
+                ? 'vg-anel-progresso vg-anel-concluido'
+                : 'vg-anel-progresso'
+            }
+            cx="9"
+            cy="9"
+            r={raio}
+            fill="none"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeDasharray={circunferencia}
+            strokeDashoffset={deslocamento}
+            transform="rotate(-90 9 9)"
+          />
+        )}
+      </svg>
+      <span className="vg-pct">{pct}%</span>
+    </div>
+  );
+}
 
 function Dashboard({
   projetos,
@@ -121,130 +182,145 @@ function Dashboard({
   }
 
   return (
-    <div className="pagina ov-pagina">
-      <header className="ov-cabecalho">
-        <div className="ov-cabecalho-texto">
-          <h1>Visão Geral</h1>
-        </div>
+    <div className="vg-pagina">
+      {/* 1. Panorama Editorial Assimétrico */}
+      <section className="vg-panorama" aria-label="Panorama operacional">
+        <div className="vg-panorama-principal">
+          <div className="vg-eyebrow">
+            <span>Panorama operacional</span>
+          </div>
 
-        <button
-          type="button"
-          className="ov-btn-quadro"
-          onClick={irParaProjetos}
-        >
-          <span>Ver projetos</span>
-          <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
-        </button>
-      </header>
+          <div className="vg-hero-metrica">
+            <strong className="vg-hero-numero">{emAndamento.length}</strong>
+            <div className="vg-hero-descricao">
+              <h1>
+                {emAndamento.length === 1
+                  ? 'entrega ativa'
+                  : 'entregas ativas'}
+              </h1>
+              <p>
+                {atrasadosCount > 0 ? (
+                  <>
+                    <span className="vg-texto-alerta">
+                      {atrasadosCount}{' '}
+                      {atrasadosCount === 1
+                        ? 'com prazo vencido'
+                        : 'com prazo vencido'}
+                    </span>{' '}
+                    de {projetos.length} projetos no portfólio
+                  </>
+                ) : (
+                  <>Cronograma em dia em todos os {projetos.length} projetos</>
+                )}
+              </p>
+            </div>
+          </div>
 
-      {/* Faixa compacta de telemetria operacional */}
-      <section className="ov-telemetria" aria-label="Indicadores operacionais">
-        <div className="ov-metrica">
-          <div className="ov-metrica-topo">
-            <span className="ov-metrica-rotulo">Entregas ativas</span>
-            {atrasadosCount > 0 ? (
-              <span className="ov-status-alerta">
-                <AlertCircle size={12} strokeWidth={2} aria-hidden="true" />
-                {atrasadosCount}{' '}
-                {atrasadosCount === 1 ? 'em atraso' : 'em atraso'}
+          <div className="vg-espectro-bloco">
+            <div className="vg-espectro-barra" aria-hidden="true">
+              {emDiaCount > 0 && (
+                <span
+                  className="vg-espectro-seg seg-no-prazo"
+                  style={{ flex: emDiaCount }}
+                />
+              )}
+              {atrasadosCount > 0 && (
+                <span
+                  className="vg-espectro-seg seg-atraso"
+                  style={{ flex: atrasadosCount }}
+                />
+              )}
+              {entreguesCount > 0 && (
+                <span
+                  className="vg-espectro-seg seg-entregue"
+                  style={{ flex: entreguesCount }}
+                />
+              )}
+            </div>
+
+            <div className="vg-espectro-legenda">
+              {emDiaCount > 0 && (
+                <span className="vg-legenda-item">
+                  <i className="ponto-no-prazo" aria-hidden="true" />
+                  {emDiaCount} no prazo
+                </span>
+              )}
+              {atrasadosCount > 0 && (
+                <span className="vg-legenda-item">
+                  <i className="ponto-atraso" aria-hidden="true" />
+                  {atrasadosCount} em atraso
+                </span>
+              )}
+              <span className="vg-legenda-item">
+                <i className="ponto-entregue" aria-hidden="true" />
+                {entreguesCount}{' '}
+                {entreguesCount === 1 ? 'entregue' : 'entregues'}
               </span>
-            ) : (
-              <span className="ov-status-ok">
-                <CheckCircle2 size={12} strokeWidth={2} aria-hidden="true" />
-                Em dia
+            </div>
+          </div>
+        </div>
+
+        <div className="vg-panorama-lateral">
+          <div className="vg-topo-acao">
+            <button
+              type="button"
+              className="vg-link-projetos"
+              onClick={irParaProjetos}
+            >
+              <span>Ver todos os projetos</span>
+              <ArrowRight size={14} strokeWidth={1.85} aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="vg-stats-dupla">
+            <div className="vg-stat-bloco">
+              <span className="vg-stat-rotulo">Backlog de tarefas</span>
+              <div className="vg-stat-valor-linha">
+                <strong className="vg-stat-numero">{tarefasPendentes}</strong>
+                <span className="vg-stat-fracao">/{totalTarefas}</span>
+              </div>
+              <span className="vg-stat-apoio">
+                {tarefasConcluidas} concluídas · {taxaTarefas}% executado
               </span>
-            )}
-          </div>
+            </div>
 
-          <div className="ov-metrica-numeros">
-            <strong className="ov-numero">{emAndamento.length}</strong>
-            <span className="ov-metrica-contexto">
-              de {projetos.length} no portfólio
-            </span>
-          </div>
-
-          <div className="ov-trilha-segmentada" aria-hidden="true">
-            {emDiaCount > 0 && (
-              <span
-                className="ov-seg ov-seg-ativo"
-                style={{ flex: emDiaCount }}
-              />
-            )}
-            {atrasadosCount > 0 && (
-              <span
-                className="ov-seg ov-seg-atraso"
-                style={{ flex: atrasadosCount }}
-              />
-            )}
-            {entreguesCount > 0 && (
-              <span
-                className="ov-seg ov-seg-entregue"
-                style={{ flex: entreguesCount }}
-              />
-            )}
-          </div>
-        </div>
-
-        <div className="ov-metrica">
-          <div className="ov-metrica-topo">
-            <span className="ov-metrica-rotulo">Backlog de tarefas</span>
-            <span className="ov-metrica-taxa">{taxaTarefas}% concluído</span>
-          </div>
-
-          <div className="ov-metrica-numeros">
-            <strong className="ov-numero">{tarefasPendentes}</strong>
-            <span className="ov-metrica-contexto">
-              pendentes · {tarefasConcluidas} concluídas
-            </span>
-          </div>
-
-          <div className="ov-trilha" aria-hidden="true">
-            <span
-              className="ov-trilha-preenchimento ov-preenchimento-concluido"
-              style={{ width: `${taxaTarefas}%` }}
-            />
-          </div>
-        </div>
-
-        <div className="ov-metrica">
-          <div className="ov-metrica-topo">
-            <span className="ov-metrica-rotulo">Projetos entregues</span>
-            <span className="ov-metrica-taxa">{taxaEntrega}% do total</span>
-          </div>
-
-          <div className="ov-metrica-numeros">
-            <strong className="ov-numero">{entreguesCount}</strong>
-            <span className="ov-metrica-contexto">
-              {entreguesCount === 1
-                ? 'entrega finalizada'
-                : 'entregas finalizadas'}
-            </span>
-          </div>
-
-          <div className="ov-trilha" aria-hidden="true">
-            <span
-              className="ov-trilha-preenchimento ov-preenchimento-concluido"
-              style={{ width: `${taxaEntrega}%` }}
-            />
+            <div className="vg-stat-bloco">
+              <span className="vg-stat-rotulo">Projetos entregues</span>
+              <div className="vg-stat-valor-linha">
+                <strong className="vg-stat-numero">{entreguesCount}</strong>
+              </div>
+              <span className="vg-stat-apoio">
+                {taxaEntrega}% do portfólio concluído
+              </span>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Tabela estruturada de Entregas em Andamento */}
-      <section className="ov-painel" aria-labelledby="ov-titulo-entregas">
-        <div className="ov-painel-topo">
-          <div className="ov-titulo-grupo">
-            <h2 id="ov-titulo-entregas">Entregas em andamento</h2>
-            <span className="ov-contador">{entregasFiltradas.length}</span>
+      {/* 2. Entregas em Andamento — Superfície Principal */}
+      <section className="vg-secao-entregas" aria-labelledby="vg-titulo-entregas">
+        <div className="vg-entregas-topo">
+          <div className="vg-entregas-titulo">
+            <h2 id="vg-titulo-entregas">Entregas em andamento</h2>
+            <span className="vg-entregas-sub">
+              {entregasFiltradas.length}{' '}
+              {entregasFiltradas.length === 1 ? 'listada' : 'listadas'}
+            </span>
           </div>
 
-          <div className="ov-filtros-inline" role="tablist" aria-label="Filtrar entregas">
+          <div
+            className="vg-filtros"
+            role="tablist"
+            aria-label="Filtrar entregas"
+          >
             <button
               type="button"
               role="tab"
               aria-selected={filtroEntregas === 'todas'}
               className={
-                filtroEntregas === 'todas' ? 'ov-chip-filtro ativo' : 'ov-chip-filtro'
+                filtroEntregas === 'todas'
+                  ? 'vg-filtro-btn ativo'
+                  : 'vg-filtro-btn'
               }
               onClick={() => setFiltroEntregas('todas')}
             >
@@ -256,8 +332,8 @@ function Dashboard({
               aria-selected={filtroEntregas === 'atrasadas'}
               className={
                 filtroEntregas === 'atrasadas'
-                  ? 'ov-chip-filtro ativo'
-                  : 'ov-chip-filtro'
+                  ? 'vg-filtro-btn ativo'
+                  : 'vg-filtro-btn'
               }
               onClick={() => setFiltroEntregas('atrasadas')}
             >
@@ -268,7 +344,9 @@ function Dashboard({
               role="tab"
               aria-selected={filtroEntregas === 'alta'}
               className={
-                filtroEntregas === 'alta' ? 'ov-chip-filtro ativo' : 'ov-chip-filtro'
+                filtroEntregas === 'alta'
+                  ? 'vg-filtro-btn ativo'
+                  : 'vg-filtro-btn'
               }
               onClick={() => setFiltroEntregas('alta')}
             >
@@ -277,180 +355,224 @@ function Dashboard({
           </div>
         </div>
 
-        {entregasFiltradas.length === 0 ? (
-          <div className="ov-vazio">
-            Nenhuma entrega corresponde ao filtro selecionado.
-          </div>
-        ) : (
-          <div className="ov-tabela-wrap">
-            <div className="ov-grid-entregas" role="table" aria-label="Entregas em andamento">
-              <div className="ov-grid-cabecalho" role="row">
-                <span role="columnheader">Projeto / Cliente</span>
-                <span role="columnheader">Responsável</span>
-                <span role="columnheader">Prazo</span>
-                <span role="columnheader">Prioridade / Execução</span>
-              </div>
+        <div className="vg-ledger">
+          {entregasFiltradas.length === 0 ? (
+            <div className="vg-vazio">
+              Nenhuma entrega encontrada para este filtro.
+            </div>
+          ) : (
+            <div className="vg-tabela-scroll">
+              <div
+                className="vg-tabela"
+                role="table"
+                aria-label="Entregas em andamento"
+              >
+                <div className="vg-tabela-head" role="row">
+                  <span role="columnheader">Projeto</span>
+                  <span role="columnheader">Responsável</span>
+                  <span role="columnheader">Prazo</span>
+                  <span role="columnheader">Prioridade</span>
+                  <span role="columnheader" className="vg-col-fim">
+                    Execução
+                  </span>
+                </div>
 
-              <div className="ov-grid-corpo" role="rowgroup">
-                {entregasFiltradas.map((projeto) => {
-                  const atrasado = estaAtrasado(projeto);
-                  const progresso = projeto.progresso ?? 0;
-                  const prioSlug =
-                    projeto.prioridade === 'Alta'
-                      ? 'alta'
-                      : projeto.prioridade === 'Baixa'
-                        ? 'baixa'
-                        : 'media';
+                <div className="vg-tabela-body" role="rowgroup">
+                  {entregasFiltradas.map((projeto) => {
+                    const atrasado = estaAtrasado(projeto);
+                    const progresso = projeto.progresso ?? 0;
+                    const prioSlug =
+                      projeto.prioridade === 'Alta'
+                        ? 'alta'
+                        : projeto.prioridade === 'Baixa'
+                          ? 'baixa'
+                          : 'media';
 
-                  return (
-                    <div
-                      key={projeto.id}
-                      role="row"
-                      className="ov-linha-projeto"
-                      onClick={(e) => handleCliqueLinhaEntrega(e, projeto)}
-                    >
-                      <div role="cell" className="ov-celula-projeto">
-                        <button
-                          type="button"
-                          className="ov-projeto-link"
-                          onClick={() => onAbrirProjeto?.(projeto)}
-                        >
-                          {projeto.nome}
-                        </button>
-                        <span className="ov-projeto-cliente" title={projeto.cliente}>
-                          {projeto.cliente}
-                        </span>
-                      </div>
+                    return (
+                      <div
+                        key={projeto.id}
+                        role="row"
+                        className={
+                          atrasado
+                            ? 'vg-linha vg-linha-atrasada'
+                            : 'vg-linha'
+                        }
+                        onClick={(e) => handleCliqueLinhaEntrega(e, projeto)}
+                      >
+                        <div role="cell" className="vg-cel-projeto">
+                          <button
+                            type="button"
+                            className="vg-projeto-btn"
+                            onClick={() => onAbrirProjeto?.(projeto)}
+                          >
+                            <span className="vg-projeto-nome">
+                              {projeto.nome}
+                            </span>
+                            <ArrowRight
+                              size={13}
+                              strokeWidth={2}
+                              className="vg-linha-seta"
+                              aria-hidden="true"
+                            />
+                          </button>
+                          <span
+                            className="vg-projeto-cliente"
+                            title={projeto.cliente}
+                          >
+                            {projeto.cliente}
+                          </span>
+                        </div>
 
-                      <div role="cell" className="ov-responsavel">
-                        <span className="ov-monograma" aria-hidden="true">
-                          {obterIniciais(projeto.gerente)}
-                        </span>
-                        <span
-                          className="ov-responsavel-nome"
-                          title={projeto.gerente}
-                        >
-                          {obterNomeCurto(projeto.gerente)}
-                        </span>
-                      </div>
-
-                      <div role="cell" className="ov-prazo">
-                        <span className="ov-data">{projeto.dataEntrega}</span>
-                        {atrasado && (
-                          <span className="ov-tag-atraso">Atrasado</span>
-                        )}
-                      </div>
-
-                      <div role="cell" className="ov-prio-execucao">
-                        <span className={`ov-prioridade ov-prio-${prioSlug}`}>
-                          <span className="ov-prio-barra" aria-hidden="true" />
-                          {projeto.prioridade}
-                        </span>
-
-                        <div className="ov-execucao">
-                          <progress
-                            className="barra-progresso-fina ov-barra-compacta"
-                            value={progresso}
-                            max={100}
-                            aria-label={`Progresso de ${projeto.nome}`}
+                        <div role="cell" className="vg-cel-responsavel">
+                          <span
+                            className="vg-marca-membro"
+                            style={{
+                              backgroundColor: obterCorMembro(projeto.gerente),
+                            }}
+                            aria-hidden="true"
                           />
-                          <span className="ov-pct">{progresso}%</span>
+                          <span
+                            className="vg-responsavel-texto"
+                            title={projeto.gerente}
+                          >
+                            {obterNomeCurto(projeto.gerente)}
+                          </span>
+                        </div>
+
+                        <div role="cell" className="vg-cel-prazo">
+                          <span
+                            className={
+                              atrasado
+                                ? 'vg-prazo-data atrasado'
+                                : 'vg-prazo-data'
+                            }
+                          >
+                            {projeto.dataEntrega}
+                          </span>
+                          {atrasado && (
+                            <span className="vg-prazo-status">em atraso</span>
+                          )}
+                        </div>
+
+                        <div role="cell" className="vg-cel-prio">
+                          <span className={`vg-prio vg-prio-${prioSlug}`}>
+                            {projeto.prioridade}
+                          </span>
+                        </div>
+
+                        <div role="cell" className="vg-cel-exec vg-col-fim">
+                          <AnelExecucao
+                            valor={progresso}
+                            nomeProjeto={projeto.nome}
+                          />
                         </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </section>
 
-      {/* Área inferior em 2 colunas: Mural de Atualizações + Alocação da Equipe */}
-      <div className="ov-inferior">
-        <section className="ov-painel" aria-labelledby="ov-titulo-feed">
-          <div className="ov-painel-topo">
-            <div className="ov-titulo-grupo">
-              <h2 id="ov-titulo-feed">Mural de atualizações</h2>
-            </div>
-          </div>
+      {/* 3. Área Inferior Assimétrica: Mural (Changelog) + Equipe */}
+      <div className="vg-workspace-inferior">
+        <section className="vg-mural" aria-labelledby="vg-titulo-mural">
+          <header className="vg-subsecao-topo">
+            <h2 id="vg-titulo-mural">Mural de atualizações</h2>
+            <span>Registro recente da equipe</span>
+          </header>
 
-          <form className="ov-composer" onSubmit={handlePublicarFeed}>
-            <span className="ov-monograma ov-monograma-eu" aria-hidden="true">
-              {obterIniciais(usuarioAtual)}
-            </span>
-
-            <div className="ov-composer-corpo">
-              <label htmlFor="novo-post-feed" className="sr-only">
-                Publicar atualização no mural
-              </label>
-              <textarea
-                id="novo-post-feed"
-                name="novoPost"
-                rows={2}
-                placeholder="Escreva uma atualização..."
-                value={novoPost}
-                onChange={(e) => setNovoPost(e.target.value)}
-                onKeyDown={handleKeyDownNovoPost}
-              />
-              <div className="ov-composer-acoes">
-                <button
-                  type="submit"
-                  className="ov-btn-primario"
-                  disabled={!novoPost.trim()}
-                >
-                  Publicar
-                </button>
-              </div>
+          <form className="vg-composer" onSubmit={handlePublicarFeed}>
+            <label htmlFor="novo-post-feed" className="sr-only">
+              Publicar atualização no mural
+            </label>
+            <textarea
+              id="novo-post-feed"
+              name="novoPost"
+              rows={2}
+              placeholder="Escreva uma atualização..."
+              value={novoPost}
+              onChange={(e) => setNovoPost(e.target.value)}
+              onKeyDown={handleKeyDownNovoPost}
+            />
+            <div className="vg-composer-barra">
+              <span className="vg-composer-autor">
+                <i
+                  className="vg-marca-membro"
+                  style={{ backgroundColor: obterCorMembro(usuarioAtual) }}
+                  aria-hidden="true"
+                />
+                {obterNomeCurto(usuarioAtual)}
+              </span>
+              <button
+                type="submit"
+                className="vg-btn-publicar"
+                disabled={!novoPost.trim()}
+              >
+                Publicar
+              </button>
             </div>
           </form>
 
-          <div className="ov-timeline">
+          <div className="vg-changelog">
             {feedAtividades.map((item, idx) => {
               const aberto = !!comentariosAbertos[item.id];
               const totalComentarios = item.comentarios?.length ?? 0;
               const cargoAutor = CARGO_POR_NOME[item.autor.toLowerCase()];
-              const ehUltimo = idx === feedAtividades.length - 1;
               const primeiroNome = item.autor.split(' ')[0];
+              const recente = idx === 0;
 
               return (
-                <article key={item.id} className="ov-post">
-                  <div className="ov-post-trilho" aria-hidden="true">
-                    <span className="ov-monograma">
-                      {obterIniciais(item.autor)}
-                    </span>
-                    {!ehUltimo && <span className="ov-linha-trilho" />}
+                <article key={item.id} className="vg-nota">
+                  <div className="vg-nota-eixo" aria-hidden="true">
+                    <span
+                      className={
+                        recente
+                          ? 'vg-nodo-timeline vg-nodo-recente'
+                          : 'vg-nodo-timeline'
+                      }
+                      style={
+                        recente
+                          ? { borderColor: obterCorMembro(item.autor) }
+                          : undefined
+                      }
+                    />
+                    {idx < feedAtividades.length - 1 && (
+                      <span className="vg-fio-timeline" />
+                    )}
                   </div>
 
-                  <div className="ov-post-corpo">
-                    <header className="ov-post-topo">
-                      <div className="ov-post-autor-grupo">
-                        <strong className="ov-post-autor" title={item.autor}>
+                  <div className="vg-nota-conteudo">
+                    <header className="vg-nota-meta">
+                      <div className="vg-nota-autor-linha">
+                        <strong title={item.autor}>
                           {obterNomeCurto(item.autor)}
                         </strong>
                         {cargoAutor && (
-                          <span className="ov-post-cargo">{cargoAutor}</span>
+                          <span className="vg-nota-cargo">{cargoAutor}</span>
                         )}
                       </div>
-                      <span className="ov-post-tempo">{item.tempo}</span>
+                      <time className="vg-nota-tempo">{item.tempo}</time>
                     </header>
 
-                    <p className="ov-post-texto">{item.texto}</p>
+                    <p className="vg-nota-texto">{item.texto}</p>
 
-                    <div className="ov-post-acoes">
+                    <div className="vg-nota-acoes">
                       <button
                         type="button"
                         className={
                           item.curtido
-                            ? 'ov-acao-btn curtido'
-                            : 'ov-acao-btn'
+                            ? 'vg-reacao-btn curtido'
+                            : 'vg-reacao-btn'
                         }
                         aria-pressed={item.curtido}
                         onClick={() => onCurtirFeed(item.id)}
                       >
                         <Heart
                           size={13}
-                          strokeWidth={1.75}
+                          strokeWidth={1.8}
                           fill={item.curtido ? 'currentColor' : 'none'}
                           aria-hidden="true"
                         />
@@ -460,7 +582,7 @@ function Dashboard({
                       <button
                         type="button"
                         className={
-                          aberto ? 'ov-acao-btn ativo' : 'ov-acao-btn'
+                          aberto ? 'vg-reacao-btn ativo' : 'vg-reacao-btn'
                         }
                         aria-expanded={aberto}
                         aria-controls={`comentarios-feed-${item.id}`}
@@ -468,7 +590,7 @@ function Dashboard({
                       >
                         <MessageSquare
                           size={13}
-                          strokeWidth={1.75}
+                          strokeWidth={1.8}
                           aria-hidden="true"
                         />
                         <span>
@@ -482,58 +604,57 @@ function Dashboard({
                     {aberto && (
                       <div
                         id={`comentarios-feed-${item.id}`}
-                        className="ov-respostas"
+                        className="vg-thread"
                       >
                         {totalComentarios > 0 && (
-                          <div className="ov-respostas-lista">
+                          <div className="vg-thread-lista">
                             {item.comentarios.map((c) => (
-                              <div key={c.id} className="ov-resposta-item">
-                                <span
-                                  className="ov-monograma ov-monograma-mini"
-                                  aria-hidden="true"
-                                >
-                                  {obterIniciais(c.autor)}
-                                </span>
+                              <div key={c.id} className="vg-resposta">
+                                <div className="vg-resposta-cabecalho">
+                                  <span
+                                    className="vg-marca-membro"
+                                    style={{
+                                      backgroundColor: obterCorMembro(c.autor),
+                                    }}
+                                    aria-hidden="true"
+                                  />
+                                  <strong title={c.autor}>
+                                    {obterNomeCurto(c.autor)}
+                                  </strong>
+                                  <span className="vg-resposta-tempo">
+                                    {c.tempo}
+                                  </span>
 
-                                <div className="ov-resposta-conteudo">
-                                  <div className="ov-resposta-topo">
-                                    <strong title={c.autor}>
-                                      {obterNomeCurto(c.autor)}
-                                    </strong>
-                                    <span>{c.tempo}</span>
-                                  </div>
-                                  <div className="ov-resposta-linha">
-                                    <p>{c.texto}</p>
-                                    <button
-                                      type="button"
-                                      className={
-                                        c.curtido
-                                          ? 'ov-curtir-mini curtido'
-                                          : 'ov-curtir-mini'
-                                      }
-                                      aria-pressed={c.curtido}
-                                      aria-label={`Curtir resposta de ${c.autor}`}
-                                      onClick={() =>
-                                        onCurtirComentario(item.id, c.id)
-                                      }
-                                    >
-                                      <Heart
-                                        size={11}
-                                        strokeWidth={1.75}
-                                        fill={c.curtido ? 'currentColor' : 'none'}
-                                        aria-hidden="true"
-                                      />
-                                      <span>{c.curtidas}</span>
-                                    </button>
-                                  </div>
+                                  <button
+                                    type="button"
+                                    className={
+                                      c.curtido
+                                        ? 'vg-curtir-resposta curtido'
+                                        : 'vg-curtir-resposta'
+                                    }
+                                    aria-pressed={c.curtido}
+                                    aria-label={`Curtir resposta de ${c.autor}`}
+                                    onClick={() =>
+                                      onCurtirComentario(item.id, c.id)
+                                    }
+                                  >
+                                    <Heart
+                                      size={11}
+                                      strokeWidth={1.8}
+                                      fill={c.curtido ? 'currentColor' : 'none'}
+                                      aria-hidden="true"
+                                    />
+                                    <span>{c.curtidas}</span>
+                                  </button>
                                 </div>
+                                <p className="vg-resposta-texto">{c.texto}</p>
                               </div>
                             ))}
                           </div>
                         )}
 
                         <form
-                          className="ov-form-resposta"
+                          className="vg-form-resposta"
                           onSubmit={(e) => handleEnviarComentario(e, item.id)}
                         >
                           <label
@@ -557,7 +678,7 @@ function Dashboard({
                           />
                           <button
                             type="submit"
-                            className="ov-btn-secundario"
+                            className="vg-btn-responder"
                             disabled={
                               !(textoComentarios[item.id] || '').trim()
                             }
@@ -574,70 +695,70 @@ function Dashboard({
           </div>
         </section>
 
-        {/* Coluna Direita: Alocação da Equipe */}
-        <aside className="ov-painel" aria-labelledby="ov-titulo-equipe">
-          <div className="ov-painel-topo">
-            <div className="ov-titulo-grupo">
-              <h2 id="ov-titulo-equipe">Alocação da equipe</h2>
-            </div>
-          </div>
+        {/* Coluna Direita: Alocação da Equipe sem avatares circulares repetitivos */}
+        <aside className="vg-equipe" aria-labelledby="vg-titulo-equipe">
+          <header className="vg-subsecao-topo">
+            <h2 id="vg-titulo-equipe">Alocação da equipe</h2>
+            <span>{equipe.length} integrantes</span>
+          </header>
 
-          <div className="ov-equipe-lista">
+          <div className="vg-equipe-matriz">
             {equipe.map((membro) => {
               const ehUsuarioAtual =
                 membro.nome.toLowerCase() === usuarioAtual.toLowerCase();
 
               return (
-                <div key={membro.id} className="ov-membro">
-                  <div className="ov-membro-topo">
-                    <div className="ov-membro-id">
+                <div key={membro.id} className="vg-pessoa">
+                  <div className="vg-pessoa-linha">
+                    <div className="vg-pessoa-id">
                       <span
-                        className={
-                          ehUsuarioAtual
-                            ? 'ov-monograma ov-monograma-eu'
-                            : 'ov-monograma'
-                        }
+                        className="vg-marca-membro vg-marca-maior"
+                        style={{
+                          backgroundColor: obterCorMembro(membro.nome),
+                        }}
                         aria-hidden="true"
-                      >
-                        {membro.iniciais}
-                      </span>
-                      <div className="ov-membro-textos">
-                        <div className="ov-membro-nome-linha">
-                          <span className="ov-membro-nome" title={membro.nome}>
+                      />
+                      <div>
+                        <div className="vg-pessoa-nome-wrap">
+                          <span
+                            className="vg-pessoa-nome"
+                            title={membro.nome}
+                          >
                             {obterNomeCurto(membro.nome)}
                           </span>
                           {ehUsuarioAtual && (
-                            <span className="ov-tag-voce">você</span>
+                            <span className="vg-selo-voce">você</span>
                           )}
                         </div>
-                        <span className="ov-membro-cargo">{membro.cargo}</span>
+                        <span className="vg-pessoa-cargo">{membro.cargo}</span>
                       </div>
                     </div>
 
-                    <span className="ov-carga-texto">
-                      {membro.ativosCount}{' '}
+                    <span className="vg-pessoa-carga">
+                      <strong>{membro.ativosCount}</strong>{' '}
                       {membro.ativosCount === 1 ? 'ativo' : 'ativos'}
                     </span>
                   </div>
 
                   {membro.projetosAlocados.length > 0 && (
-                    <div className="ov-membro-projetos">
+                    <div className="vg-pessoa-projetos">
                       {membro.projetosAlocados.map((proj) => {
                         const concluido = proj.status === 'Entregue';
-                        const refProjeto = projetosPorNome.get(proj.nome) ?? proj;
+                        const refProjeto =
+                          projetosPorNome.get(proj.nome) ?? proj;
                         return (
                           <button
                             key={proj.id}
                             type="button"
                             className={
                               concluido
-                                ? 'ov-chip-projeto concluido'
-                                : 'ov-chip-projeto'
+                                ? 'vg-projeto-link-tag concluido'
+                                : 'vg-projeto-link-tag'
                             }
                             title={`Abrir ${proj.nome} (${proj.status})`}
                             onClick={() => onAbrirProjeto?.(refProjeto)}
                           >
-                            <span>{proj.nome}</span>
+                            {proj.nome}
                           </button>
                         );
                       })}
