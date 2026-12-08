@@ -40,6 +40,12 @@ export function obterIniciais(nomeCompleto) {
   return `${partes[0][0]}${partes[partes.length - 1][0]}`.toUpperCase();
 }
 
+export function obterNomeCurto(nomeCompleto) {
+  const partes = String(nomeCompleto ?? '').trim().split(/\s+/).filter(Boolean);
+  if (partes.length <= 2) return partes.join(' ');
+  return `${partes[0]} ${partes[partes.length - 1]}`;
+}
+
 export function ordenarProjetosPorPrioridade(projetos) {
   return [...projetos].sort((a, b) => {
     const aEntregue = a.status === 'Entregue';

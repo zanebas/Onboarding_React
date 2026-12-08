@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react';
-import { Banknote, Building2, Calendar, Flag, Pencil, User } from 'lucide-react';
+import { Pencil } from 'lucide-react';
 import {
   MEMBROS_EQUIPE,
   PRIORIDADES,
   estaAtrasado,
   formatarPreco,
   obterIniciais,
+  obterNomeCurto,
   ordenarProjetosPorPrioridade,
 } from '../data/mockProjects';
 import Badge from './Badge';
@@ -526,36 +527,27 @@ function Projetos({
               <div className="info-projeto">
                 <dl className="meta-grid-projeto">
                   <div className="meta-item-projeto">
-                    <dt>
-                      <Building2 size={13} aria-hidden="true" />
-                      <span>Cliente</span>
-                    </dt>
-                    <dd>{projeto.cliente}</dd>
-                  </div>
-
-                  <div className="meta-item-projeto">
-                    <dt>
-                      <User size={13} aria-hidden="true" />
-                      <span>Gerente</span>
-                    </dt>
-                    <dd>{projeto.gerente}</dd>
-                  </div>
-
-                  <div className="meta-item-projeto">
-                    <dt>
-                      <Calendar size={13} aria-hidden="true" />
-                      <span>Entrega</span>
-                    </dt>
+                    <dt>Cliente</dt>
                     <dd>
-                      <span
-                        className={
-                          estaAtrasado(projeto)
-                            ? 'data-entrega data-atrasada'
-                            : 'data-entrega'
-                        }
-                      >
-                        {projeto.dataEntrega}
+                      <span className="meta-texto-truncado" title={projeto.cliente}>
+                        {projeto.cliente}
                       </span>
+                    </dd>
+                  </div>
+
+                  <div className="meta-item-projeto">
+                    <dt>Gerente</dt>
+                    <dd>
+                      <span className="meta-texto-truncado" title={projeto.gerente}>
+                        {obterNomeCurto(projeto.gerente)}
+                      </span>
+                    </dd>
+                  </div>
+
+                  <div className="meta-item-projeto">
+                    <dt>Entrega</dt>
+                    <dd>
+                      <span className="data-entrega">{projeto.dataEntrega}</span>
                       {estaAtrasado(projeto) && (
                         <span className="indicador-atraso">Atrasado</span>
                       )}
@@ -563,27 +555,36 @@ function Projetos({
                   </div>
 
                   <div className="meta-item-projeto">
-                    <dt>
-                      <Flag size={13} aria-hidden="true" />
-                      <label htmlFor={`prioridade-${projeto.id}`}>Prioridade</label>
-                    </dt>
+                    <dt>Equipe</dt>
                     <dd>
-                      <PrioridadeSelect
-                        id={`prioridade-${projeto.id}`}
-                        prioridade={projeto.prioridade}
-                        nomeProjeto={projeto.nome}
-                        onChange={(novaPrioridade) =>
-                          onAlterarPrioridade(projeto.id, novaPrioridade)
-                        }
-                      />
+                      {projeto.membrosAlocados?.length > 0 ? (
+                        <div className="pilha-avatares">
+                          {projeto.membrosAlocados.map((nomeMembro) => (
+                            <span
+                              key={nomeMembro}
+                              className="avatar-pilha"
+                              role="img"
+                              title={nomeMembro}
+                              aria-label={nomeMembro}
+                            >
+                              {obterIniciais(nomeMembro)}
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <span className="item-subtitulo">—</span>
+                      )}
                     </dd>
                   </div>
 
-                  <div className="meta-item-projeto meta-item-largo">
-                    <dt>
-                      <Banknote size={13} aria-hidden="true" />
-                      <span>Preço</span>
-                    </dt>
+                  <div
+                    className={
+                      editandoEstePreco
+                        ? 'meta-item-projeto meta-item-largo'
+                        : 'meta-item-projeto'
+                    }
+                  >
+                    <dt>Preço</dt>
                     <dd>
                       {editandoEstePreco ? (
                         <form
@@ -628,46 +629,45 @@ function Projetos({
                             aria-label={`Editar preço de ${projeto.nome}`}
                             onClick={() => iniciarEdicaoPreco(projeto)}
                           >
-                            <Pencil size={13} aria-hidden="true" />
+                            <Pencil size={12} aria-hidden="true" />
                           </button>
                         </span>
                       )}
                     </dd>
                   </div>
-                </dl>
 
-                {projeto.membrosAlocados?.length > 0 && (
-                  <div className="equipe-projeto">
-                    <span className="label-projetos-membro">Equipe</span>
-                    <div className="pilha-avatares">
-                      {projeto.membrosAlocados.map((nomeMembro) => (
-                        <span
-                          key={nomeMembro}
-                          className="avatar-pilha"
-                          role="img"
-                          title={nomeMembro}
-                          aria-label={nomeMembro}
-                        >
-                          {obterIniciais(nomeMembro)}
-                        </span>
-                      ))}
-                    </div>
+                  <div className="meta-item-projeto">
+                    <dt>
+                      <label htmlFor={`prioridade-${projeto.id}`}>Prioridade</label>
+                    </dt>
+                    <dd>
+                      <PrioridadeSelect
+                        id={`prioridade-${projeto.id}`}
+                        prioridade={projeto.prioridade}
+                        nomeProjeto={projeto.nome}
+                        onChange={(novaPrioridade) =>
+                          onAlterarPrioridade(projeto.id, novaPrioridade)
+                        }
+                      />
+                    </dd>
                   </div>
-                )}
+                </dl>
               </div>
 
               <div className="area-progresso">
-                <p>Progresso {projeto.progresso ?? 0}%</p>
-                <div className="barra-progresso">
-                  <div
-                    className={
-                      estaEntregue
-                        ? 'barra-preenchida barra-concluida'
-                        : 'barra-preenchida'
-                    }
-                    style={{ width: `${projeto.progresso ?? 0}%` }}
-                  ></div>
-                </div>
+                <progress
+                  className={
+                    estaEntregue
+                      ? 'barra-progresso-fina barra-progresso-concluida'
+                      : 'barra-progresso-fina'
+                  }
+                  value={projeto.progresso ?? 0}
+                  max={100}
+                  aria-label={`Progresso de ${projeto.nome}`}
+                />
+                <span className="area-progresso-pct">
+                  {projeto.progresso ?? 0}%
+                </span>
               </div>
 
               <div className="acoes-card-projeto">
@@ -688,7 +688,7 @@ function Projetos({
                   }
                   onClick={() => onAlternarEntrega(projeto.id)}
                 >
-                  {estaEntregue ? '↺ Voltar p/ Em Andamento' : '✓ Entregar Projeto'}
+                  {estaEntregue ? 'Voltar p/ Em Andamento' : 'Entregar Projeto'}
                 </button>
               </div>
             </div>

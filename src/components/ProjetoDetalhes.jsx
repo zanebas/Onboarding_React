@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pencil } from 'lucide-react';
+import { ArrowLeft, Check, Pencil, Plus, RotateCcw } from 'lucide-react';
 import Badge from './Badge';
 import PrioridadeSelect from './PrioridadeSelect';
 
@@ -37,7 +37,8 @@ function ProjetoDetalhes({
     <div className="pagina">
       <div className="topo-detalhes-acoes">
         <button type="button" className="botao-voltar" onClick={onVoltar}>
-          ← Voltar para Projetos
+          <ArrowLeft size={14} aria-hidden="true" />
+          <span>Voltar para Projetos</span>
         </button>
 
         <button
@@ -49,13 +50,21 @@ function ProjetoDetalhes({
           }
           onClick={() => onAlternarEntrega(projeto.id)}
         >
-          {estaEntregue
-            ? '↺ Marcar como Em Andamento'
-            : '✓ Entregar Projeto (100%)'}
+          {estaEntregue ? (
+            <>
+              <RotateCcw size={14} aria-hidden="true" />
+              <span>Marcar como em andamento</span>
+            </>
+          ) : (
+            <>
+              <Check size={14} aria-hidden="true" />
+              <span>Entregar projeto (100%)</span>
+            </>
+          )}
         </button>
       </div>
 
-      <div className="cabecalho-pagina">
+      <div className="detalhes-cabecalho">
         <div className="titulo-com-badge">
           <h1>{projeto.nome}</h1>
           <Badge status={projeto.status} />
@@ -63,25 +72,25 @@ function ProjetoDetalhes({
         <p>{projeto.descricao}</p>
       </div>
 
-      <div className="cards-detalhes cards-detalhes-cinco">
-        <div className="card-resumo">
-          <span>Cliente</span>
-          <strong className="texto-medio">{projeto.cliente}</strong>
+      <section className="detalhes-faixa" aria-label="Informações do projeto">
+        <div className="detalhes-celula">
+          <span className="resumo-rotulo">Cliente</span>
+          <strong className="detalhes-valor">{projeto.cliente}</strong>
         </div>
 
-        <div className="card-resumo">
-          <span>Gerente Responsável</span>
-          <strong className="texto-medio">{projeto.gerente}</strong>
+        <div className="detalhes-celula">
+          <span className="resumo-rotulo">Gerente responsável</span>
+          <strong className="detalhes-valor">{projeto.gerente}</strong>
         </div>
 
-        <div className="card-resumo">
-          <span>Data de Entrega</span>
-          <strong className="texto-medio">{projeto.dataEntrega}</strong>
+        <div className="detalhes-celula">
+          <span className="resumo-rotulo">Data de entrega</span>
+          <strong className="detalhes-valor">{projeto.dataEntrega}</strong>
         </div>
 
-        <div className="card-resumo">
+        <div className="detalhes-celula">
           <div className="topo-card-preco">
-            <span>Preço do Projeto</span>
+            <span className="resumo-rotulo">Preço</span>
             {!editandoPreco && (
               <button
                 type="button"
@@ -93,7 +102,7 @@ function ProjetoDetalhes({
                   setEditandoPreco(true);
                 }}
               >
-                <Pencil size={13} aria-hidden="true" />
+                <Pencil size={12} aria-hidden="true" />
               </button>
             )}
           </div>
@@ -117,14 +126,16 @@ function ProjetoDetalhes({
               </button>
             </form>
           ) : (
-            <strong className="texto-medio valor-preco-destaque">
+            <strong className="detalhes-valor valor-preco-destaque">
               {projeto.preco}
             </strong>
           )}
         </div>
 
-        <div className="card-resumo">
-          <label htmlFor="prioridade-detalhes">Prioridade</label>
+        <div className="detalhes-celula">
+          <label htmlFor="prioridade-detalhes" className="resumo-rotulo">
+            Prioridade
+          </label>
           <PrioridadeSelect
             id="prioridade-detalhes"
             prioridade={projeto.prioridade}
@@ -135,38 +146,49 @@ function ProjetoDetalhes({
           />
         </div>
 
-        <div className="card-resumo">
-          <span>Progresso Geral</span>
-          <strong className="texto-medio">{projeto.progresso ?? 0}%</strong>
+        <div className="detalhes-celula">
+          <span className="resumo-rotulo">Progresso geral</span>
+          <strong className="detalhes-valor">{projeto.progresso ?? 0}%</strong>
         </div>
-      </div>
+      </section>
 
       {projeto.membrosAlocados?.length > 0 && (
-        <div className="card-painel">
-          <div className="painel-topo">
-            <h2>Pessoas Alocadas no Projeto</h2>
+        <section className="painel-plano" aria-labelledby="titulo-alocados">
+          <div className="painel-plano-topo">
+            <div className="painel-titulo-grupo">
+              <h2 id="titulo-alocados">Pessoas alocadas</h2>
+              <span className="contador-discreto">
+                {projeto.membrosAlocados.length}
+              </span>
+            </div>
           </div>
-          <div className="lista-projetos-membro">
+          <div className="detalhes-membros-box">
             {projeto.membrosAlocados.map((nomeMembro) => (
-              <span key={nomeMembro} className="tag-projeto-membro">
+              <span key={nomeMembro} className="equipe-projeto-chip">
                 {nomeMembro}
               </span>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
-      <div className="card-painel">
-        <div className="painel-topo">
-          <h2>
-            Tarefas / Funcionalidades do Projeto ({projeto.progresso ?? 0}% concluído)
-          </h2>
+      <section className="painel-plano" aria-labelledby="titulo-tarefas">
+        <div className="painel-plano-topo">
+          <div className="painel-titulo-grupo">
+            <h2 id="titulo-tarefas">Tarefas e funcionalidades</h2>
+            <span className="contador-discreto">
+              {projeto.progresso ?? 0}%
+            </span>
+          </div>
           <span className="item-subtitulo">
-            Clique nas tarefas para marcar como concluída ou em andamento
+            Marque os itens conforme forem concluídos
           </span>
         </div>
 
-        <form className="form-adicionar-tarefa" onSubmit={handleAdicionarTarefa}>
+        <form
+          className="form-adicionar-tarefa detalhes-form-tarefa"
+          onSubmit={handleAdicionarTarefa}
+        >
           <label htmlFor="nova-tarefa-input" className="sr-only">
             Nova tarefa do projeto
           </label>
@@ -179,42 +201,49 @@ function ProjetoDetalhes({
             onChange={(e) => setNovaTarefa(e.target.value)}
           />
           <button type="submit" className="botao-adicionar-tarefa">
-            + Adicionar Tarefa
+            <Plus size={14} aria-hidden="true" />
+            <span>Adicionar tarefa</span>
           </button>
         </form>
 
-        <div className="lista-simples">
-          {projeto.tarefas.map((tarefa) => (
-            <div key={tarefa.id} className="item-lista">
-              <label className="tarefa-esquerda tarefa-interativa">
-                <input
-                  type="checkbox"
-                  className="checkbox-tarefa"
-                  checked={!!tarefa.concluida}
-                  onChange={() => onAlternarTarefa(projeto.id, tarefa.id)}
-                />
+        {projeto.tarefas.length === 0 ? (
+          <p className="estado-vazio">Nenhuma tarefa cadastrada ainda.</p>
+        ) : (
+          <div className="tarefas-lista">
+            {projeto.tarefas.map((tarefa) => (
+              <div key={tarefa.id} className="tarefa-linha">
+                <label className="tarefa-esquerda tarefa-interativa">
+                  <input
+                    type="checkbox"
+                    className="checkbox-tarefa"
+                    checked={!!tarefa.concluida}
+                    onChange={() => onAlternarTarefa(projeto.id, tarefa.id)}
+                  />
+                  <span
+                    className={
+                      tarefa.concluida
+                        ? 'tarefa-titulo-texto tarefa-concluida-texto'
+                        : 'tarefa-titulo-texto'
+                    }
+                  >
+                    {tarefa.titulo}
+                  </span>
+                </label>
+
                 <span
                   className={
                     tarefa.concluida
-                      ? 'item-titulo tarefa-concluida-texto'
-                      : 'item-titulo'
+                      ? 'tarefa-status-texto concluida'
+                      : 'tarefa-status-texto'
                   }
                 >
-                  {tarefa.titulo}
+                  {tarefa.concluida ? 'Concluída' : 'Pendente'}
                 </span>
-              </label>
-
-              <span
-                className={
-                  tarefa.concluida ? 'tag-concluida' : 'tag-pendente'
-                }
-              >
-                {tarefa.concluida ? 'Concluída (100%)' : 'Pendente (0%)'}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

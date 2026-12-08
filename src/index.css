@@ -1,1 +1,92 @@
-/* Estilos centralizados em src/App.css */
+/* =========================================================
+   Obsidian Monochrome — Design Tokens & Base
+   ========================================================= */
+
+:root {
+  color-scheme: dark;
+
+  /* 1. Escala de Fundos e Superfícies (Neutros puros) */
+  --cor-fundo: #0D0D0D;
+  --cor-navbar: #111111;
+  --cor-superficie: #161616;
+  --cor-botao-secundario: #1A1A1A;
+  --cor-superficie-interna: #1F1F1F;
+  --cor-aba-ativa: #242424;
+  --cor-elemento: #1F1F1F;
+  --cor-elemento-hover: #262626;
+  --cor-hover: #262626;
+
+  /* 2. Bordas e Divisores */
+  --cor-borda: #2A2A2A;
+  --cor-borda-divisoria: #222222;
+  --cor-borda-secundaria: #2E2E2E;
+  --cor-borda-forte: #2E2E2E;
+  --cor-borda-ativa: #363636;
+  --cor-foco: #525252;
+
+  /* 3. Hierarquia Tipográfica */
+  --cor-texto-principal: #F5F5F5;
+  --cor-texto-destaque: #F5F5F5;
+  --cor-texto-botao-sec: #E5E5E5;
+  --cor-texto-secundario: #D4D4D4;
+  --cor-texto-suave: #8A8A8A;
+  --cor-texto-apagado: #5C5C5C;
+
+  /* 4. Ações Principais e Destaque (Azul Cobalto Sóbrio) */
+  --cor-acao-primaria: #2563EB;
+  --cor-acao-primaria-hover: #3B82F6;
+  --cor-acao-primaria-texto: #FFFFFF;
+  --cor-destaque: #3B82F6;
+  --cor-destaque-claro: #60A5FA;
+  --cor-destaque-fundo: rgba(59, 130, 246, 0.14);
+  --cor-destaque-borda: rgba(59, 130, 246, 0.3);
+  --cor-filtro-ativo-fundo: #22252A;
+  --cor-progresso-padrao: #3B82F6;
+  --cor-selecao-fundo: #1F1F1F;
+
+  /* 5. Cores Semânticas (Status, Prioridade e Alertas) */
+  --cor-sucesso: #3FB950;
+  --cor-sucesso-borda-hover: #238636;
+  --cor-sucesso-fundo: rgba(63, 185, 80, 0.12);
+  --cor-sucesso-borda: rgba(63, 185, 80, 0.3);
+
+  --cor-aviso: #E3B341;
+  --cor-aviso-fundo: rgba(227, 179, 65, 0.12);
+
+  --cor-perigo: #F85149;
+  --cor-atraso-texto: #F85149;
+  --cor-atraso-fundo: rgba(248, 81, 73, 0.12);
+  --cor-atraso-borda: rgba(248, 81, 73, 0.3);
+
+  --cor-erro-texto: #F85149;
+  --cor-erro-fundo: rgba(248, 81, 73, 0.12);
+  --cor-erro-borda: rgba(248, 81, 73, 0.3);
+
+  --cor-curtida-texto: #F85149;
+
+  --sombra-card: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --cor-backdrop: rgba(0, 0, 0, 0.8);
+}
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--cor-fundo);
+  color: var(--cor-texto-principal);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.5;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--cor-texto-apagado);
+}

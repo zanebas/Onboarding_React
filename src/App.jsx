@@ -8,10 +8,22 @@ import ProjetoDetalhes from './components/ProjetoDetalhes';
 
 const USUARIO_ATUAL = 'Samuel Zanebone';
 
-function calcularProgresso(tarefas) {
-  if (!tarefas || tarefas.length === 0) return 0;
+function comTarefas(projeto, tarefas) {
   const concluidas = tarefas.filter((t) => t.concluida).length;
-  return Math.round((concluidas / tarefas.length) * 100);
+  const progresso = tarefas.length
+    ? Math.round((concluidas / tarefas.length) * 100)
+    : 0;
+  return {
+    ...projeto,
+    tarefas,
+    progresso,
+    status: progresso === 100 ? 'Entregue' : 'Em andamento',
+  };
+}
+
+function alternarCurtida(item) {
+  const curtido = !item.curtido;
+  return { ...item, curtido, curtidas: item.curtidas + (curtido ? 1 : -1) };
 }
 
 const INITIAL_FEED = [
@@ -71,199 +83,74 @@ function App() {
   const projetoSelecionado =
     projetos.find((p) => p.id === projetoSelecionadoId) ?? null;
 
-  function adicionarProjeto(novoProjeto) {
-    setProjetos((atuais) => [...atuais, novoProjeto]);
-  }
+  const atualizarProjeto = (id, fn) =>
+    setProjetos((atuais) => atuais.map((p) => (p.id === id ? fn(p) : p)));
 
-  function editarProjeto(projetoId, dados) {
-    setProjetos((atuais) =>
-      atuais.map((projeto) => {
-        if (projeto.id !== projetoId) return projeto;
-        const novoProgresso = calcularProgresso(dados.tarefas);
-        return {
-          ...projeto,
-          ...dados,
-          progresso: novoProgresso,
-          status: novoProgresso === 100 ? 'Entregue' : 'Em andamento',
-        };
-      })
-    );
-  }
+  const atualizarItemFeed = (id, fn) =>
+    setFeedAtividades((atuais) => atuais.map((i) => (i.id === id ? fn(i) : i)));
 
-  function atualizarPrecoProjeto(projetoId, novoPreco) {
-    const precoFormatado = formatarPreco(novoPreco);
-    setProjetos((atuais) =>
-      atuais.map((projeto) =>
-        projeto.id === projetoId
-          ? { ...projeto, preco: precoFormatado }
-          : projeto
+  const adicionarProjeto = (novo) => setProjetos((atuais) => [...atuais, novo]);
+
+  const editarProjeto = (id, dados) =>
+    atualizarProjeto(id, (p) => comTarefas({ ...p, ...dados }, dados.tarefas));
+
+  const atualizarPrecoProjeto = (id, preco) =>
+    atualizarProjeto(id, (p) => ({ ...p, preco: formatarPreco(preco) }));
+
+  const alterarPrioridadeProjeto = (id, prioridade) =>
+    atualizarProjeto(id, (p) => ({ ...p, prioridade }));
+
+  const alternarStatusEntregaProjeto = (id) =>
+    atualizarProjeto(id, (p) =>
+      comTarefas(
+        p,
+        p.tarefas.map((t) => ({ ...t, concluida: p.status !== 'Entregue' }))
       )
     );
-  }
 
-  function alterarPrioridadeProjeto(projetoId, novaPrioridade) {
-    setProjetos((atuais) =>
-      atuais.map((projeto) =>
-        projeto.id === projetoId
-          ? { ...projeto, prioridade: novaPrioridade }
-          : projeto
+  const alternarTarefaProjeto = (id, tarefaId) =>
+    atualizarProjeto(id, (p) =>
+      comTarefas(
+        p,
+        p.tarefas.map((t) =>
+          t.id === tarefaId ? { ...t, concluida: !t.concluida } : t
+        )
       )
     );
-  }
 
-  function alternarStatusEntregaProjeto(projetoId) {
-    setProjetos((atuais) =>
-      atuais.map((projeto) => {
-        if (projeto.id !== projetoId) return projeto;
-
-        const estaEntregue = projeto.status === 'Entregue';
-        if (estaEntregue) {
-          const novasTarefas = projeto.tarefas.map((t) => ({
-            ...t,
-            concluida: false,
-          }));
-          return {
-            ...projeto,
-            status: 'Em andamento',
-            progresso: 0,
-            tarefas: novasTarefas,
-          };
-        }
-
-        const novasTarefas = projeto.tarefas.map((t) => ({
-          ...t,
-          concluida: true,
-        }));
-        return {
-          ...projeto,
-          status: 'Entregue',
-          progresso: 100,
-          tarefas: novasTarefas,
-        };
-      })
+  const adicionarTarefaNoProjeto = (id, titulo) =>
+    atualizarProjeto(id, (p) =>
+      comTarefas(p, [...p.tarefas, { id: Date.now(), titulo, concluida: false }])
     );
-  }
 
-  function alternarTarefaProjeto(projetoId, tarefaId) {
-    setProjetos((atuais) =>
-      atuais.map((projeto) => {
-        if (projeto.id !== projetoId) return projeto;
+  const novaInteracao = (texto) => ({
+    id: Date.now(),
+    autor: USUARIO_ATUAL,
+    texto,
+    tempo: 'Agora mesmo',
+    curtidas: 0,
+    curtido: false,
+  });
 
-        const novasTarefas = projeto.tarefas.map((tarefa) =>
-          tarefa.id === tarefaId
-            ? { ...tarefa, concluida: !tarefa.concluida }
-            : tarefa
-        );
-        const novoProgresso = calcularProgresso(novasTarefas);
-        const novoStatus =
-          novoProgresso === 100 ? 'Entregue' : 'Em andamento';
+  const adicionarPostFeed = (texto) =>
+    setFeedAtividades((atuais) => [
+      { ...novaInteracao(texto), comentarios: [] },
+      ...atuais,
+    ]);
 
-        return {
-          ...projeto,
-          tarefas: novasTarefas,
-          progresso: novoProgresso,
-          status: novoStatus,
-        };
-      })
-    );
-  }
+  const adicionarComentarioFeed = (itemId, texto) =>
+    atualizarItemFeed(itemId, (item) => ({
+      ...item,
+      comentarios: [...item.comentarios, novaInteracao(texto)],
+    }));
 
-  function adicionarTarefaNoProjeto(projetoId, tituloTarefa) {
-    setProjetos((atuais) =>
-      atuais.map((projeto) => {
-        if (projeto.id !== projetoId) return projeto;
-        const novasTarefas = [
-          ...projeto.tarefas,
-          {
-            id: Date.now(),
-            titulo: tituloTarefa,
-            concluida: false,
-          },
-        ];
-        const novoProgresso = calcularProgresso(novasTarefas);
-        const novoStatus =
-          novoProgresso === 100 ? 'Entregue' : 'Em andamento';
-
-        return {
-          ...projeto,
-          tarefas: novasTarefas,
-          progresso: novoProgresso,
-          status: novoStatus,
-        };
-      })
-    );
-  }
-
-  function adicionarPostFeed(texto) {
-    const novoItem = {
-      id: Date.now(),
-      autor: USUARIO_ATUAL,
-      texto,
-      tempo: 'Agora mesmo',
-      curtidas: 0,
-      curtido: false,
-      comentarios: [],
-    };
-    setFeedAtividades((atuais) => [novoItem, ...atuais]);
-  }
-
-  function alternarCurtidaFeed(itemId) {
-    setFeedAtividades((atuais) =>
-      atuais.map((item) => {
-        if (item.id !== itemId) return item;
-        const proximoCurtido = !item.curtido;
-        return {
-          ...item,
-          curtido: proximoCurtido,
-          curtidas: proximoCurtido ? item.curtidas + 1 : item.curtidas - 1,
-        };
-      })
-    );
-  }
-
-  function adicionarComentarioFeed(itemId, textoComentario) {
-    setFeedAtividades((atuais) =>
-      atuais.map((item) => {
-        if (item.id !== itemId) return item;
-        return {
-          ...item,
-          comentarios: [
-            ...item.comentarios,
-            {
-              id: Date.now(),
-              autor: USUARIO_ATUAL,
-              texto: textoComentario,
-              tempo: 'Agora mesmo',
-              curtidas: 0,
-              curtido: false,
-            },
-          ],
-        };
-      })
-    );
-  }
-
-  function alternarCurtidaComentario(itemId, comentarioId) {
-    setFeedAtividades((atuais) =>
-      atuais.map((item) => {
-        if (item.id !== itemId) return item;
-        return {
-          ...item,
-          comentarios: item.comentarios.map((comentario) => {
-            if (comentario.id !== comentarioId) return comentario;
-            const proximoCurtido = !comentario.curtido;
-            return {
-              ...comentario,
-              curtido: proximoCurtido,
-              curtidas: proximoCurtido
-                ? comentario.curtidas + 1
-                : comentario.curtidas - 1,
-            };
-          }),
-        };
-      })
-    );
-  }
+  const alternarCurtidaComentario = (itemId, comentarioId) =>
+    atualizarItemFeed(itemId, (item) => ({
+      ...item,
+      comentarios: item.comentarios.map((c) =>
+        c.id === comentarioId ? alternarCurtida(c) : c
+      ),
+    }));
 
   return (
     <div className="app">
@@ -271,6 +158,7 @@ function App() {
         paginaAtual={paginaAtual}
         setPaginaAtual={setPaginaAtual}
         setProjetoSelecionado={() => setProjetoSelecionadoId(null)}
+        usuarioAtual={USUARIO_ATUAL}
       />
 
       <main className="conteudo-principal">
@@ -280,9 +168,13 @@ function App() {
             usuarioAtual={USUARIO_ATUAL}
             feedAtividades={feedAtividades}
             onAdicionarPostFeed={adicionarPostFeed}
-            onCurtirFeed={alternarCurtidaFeed}
+            onCurtirFeed={(id) => atualizarItemFeed(id, alternarCurtida)}
             onComentarFeed={adicionarComentarioFeed}
             onCurtirComentario={alternarCurtidaComentario}
+            onAbrirProjeto={(projeto) => {
+              setProjetoSelecionadoId(projeto.id);
+              setPaginaAtual('projetos');
+            }}
             irParaProjetos={() => {
               setProjetoSelecionadoId(null);
               setPaginaAtual('projetos');

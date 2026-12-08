@@ -1,13 +1,22 @@
 import { useState } from 'react';
-import { Calendar } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowRight,
+  CheckCircle2,
+  Heart,
+  MessageSquare,
+} from 'lucide-react';
 import {
   MEMBROS_EQUIPE,
   estaAtrasado,
   obterIniciais,
+  obterNomeCurto,
   ordenarProjetosPorPrioridade,
 } from '../data/mockProjects';
-import Badge from './Badge';
-import { PrioridadeBadge } from './PrioridadeSelect';
+
+const CARGO_POR_NOME = Object.fromEntries(
+  MEMBROS_EQUIPE.map((m) => [m.nome.toLowerCase(), m.cargo])
+);
 
 function Dashboard({
   projetos,
@@ -17,60 +26,79 @@ function Dashboard({
   onCurtirFeed,
   onComentarFeed,
   onCurtirComentario,
+  onAbrirProjeto,
   irParaProjetos,
 }) {
   const [novoPost, setNovoPost] = useState('');
+  const [filtroEntregas, setFiltroEntregas] = useState('todas');
   const [comentariosAbertos, setComentariosAbertos] = useState({ 1: true });
   const [textoComentarios, setTextoComentarios] = useState({});
 
+  const projetosPorNome = new Map(projetos.map((p) => [p.nome, p]));
+
   const equipe = MEMBROS_EQUIPE.map((membro) => {
-    const projetosDoMembro = projetos
-      .filter(
-        (p) =>
-          p.membrosAlocados?.some(
-            (nomeAlocado) =>
-              nomeAlocado.toLowerCase() === membro.nome.toLowerCase()
-          ) || p.gerente.toLowerCase() === membro.nome.toLowerCase()
-      )
-      .map((p) => p.nome);
-    const todosProjetos = Array.from(new Set(projetosDoMembro));
+    const alocados = projetos.filter(
+      (p) =>
+        p.membrosAlocados?.some(
+          (alocado) => alocado.toLowerCase() === membro.nome.toLowerCase()
+        ) || p.gerente.toLowerCase() === membro.nome.toLowerCase()
+    );
+    const unicos = Array.from(new Map(alocados.map((p) => [p.id, p])).values());
+    const ativos = unicos.filter((p) => p.status !== 'Entregue').length;
     return {
       ...membro,
-      projetosTrabalhando: todosProjetos,
-      tarefas: `${todosProjetos.length} entregas ativas`,
+      projetosAlocados: unicos,
+      ativosCount: ativos,
     };
   });
 
-  const projetosOrdenados = ordenarProjetosPorPrioridade(projetos).filter(
+  const emAndamento = ordenarProjetosPorPrioridade(projetos).filter(
     (p) => p.status !== 'Entregue'
   );
+  const atrasadosCount = emAndamento.filter((p) => estaAtrasado(p)).length;
+  const altaPrioCount = emAndamento.filter(
+    (p) => p.prioridade === 'Alta'
+  ).length;
+  const entreguesCount = projetos.filter((p) => p.status === 'Entregue').length;
 
-  const projetosAtivos = projetos.filter((p) => p.status !== 'Entregue').length;
-  const projetosConcluidos = projetos.filter((p) => p.status === 'Entregue').length;
-  const tarefasPendentes = projetos.reduce(
-    (total, p) => total + p.tarefas.filter((t) => !t.concluida).length,
+  const totalTarefas = projetos.reduce((acc, p) => acc + p.tarefas.length, 0);
+  const tarefasConcluidas = projetos.reduce(
+    (acc, p) => acc + p.tarefas.filter((t) => t.concluida).length,
     0
   );
+  const tarefasPendentes = totalTarefas - tarefasConcluidas;
+
+  const taxaTarefas = totalTarefas
+    ? Math.round((tarefasConcluidas / totalTarefas) * 100)
+    : 0;
+  const taxaEntrega = projetos.length
+    ? Math.round((entreguesCount / projetos.length) * 100)
+    : 0;
+  const emDiaCount = Math.max(0, emAndamento.length - atrasadosCount);
+
+  const entregasFiltradas = emAndamento.filter((p) => {
+    if (filtroEntregas === 'atrasadas') return estaAtrasado(p);
+    if (filtroEntregas === 'alta') return p.prioridade === 'Alta';
+    return true;
+  });
 
   function handlePublicarFeed(e) {
     e.preventDefault();
-    const textoLimpo = novoPost.trim();
-    if (!textoLimpo) return;
-    onAdicionarPostFeed(textoLimpo);
+    const texto = novoPost.trim();
+    if (!texto) return;
+    onAdicionarPostFeed(texto);
     setNovoPost('');
   }
 
   function handleKeyDownNovoPost(e) {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      if (e.nativeEvent.isComposing || e.keyCode === 229) {
-        return;
-      }
+      if (e.nativeEvent.isComposing || e.keyCode === 229) return;
       e.currentTarget.form?.requestSubmit();
     }
   }
 
-  function alternarAbaComentarios(itemId) {
+  function alternarComentarios(itemId) {
     setComentariosAbertos((atuais) => ({
       ...atuais,
       [itemId]: !atuais[itemId],
@@ -86,328 +114,540 @@ function Dashboard({
     setComentariosAbertos((atuais) => ({ ...atuais, [itemId]: true }));
   }
 
+  function handleCliqueLinhaEntrega(e, projeto) {
+    if (e.target.closest('button, a, input, select')) return;
+    if (window.getSelection()?.toString()) return;
+    onAbrirProjeto?.(projeto);
+  }
+
   return (
-    <div className="pagina">
-      <div className="cabecalho-pagina">
-        <h1>Dashboard Geral</h1>
-      </div>
-
-      {/* 3 Cards do Topo */}
-      <div className="cards-topo">
-        <div className="card-resumo">
-          <div className="card-resumo-topo">
-            <span className="status-dot dot-azul" aria-hidden="true"></span>
-            <span>Projetos Ativos</span>
-          </div>
-          <strong>{projetosAtivos}</strong>
+    <div className="pagina ov-pagina">
+      <header className="ov-cabecalho">
+        <div className="ov-cabecalho-texto">
+          <h1>Visão Geral</h1>
         </div>
 
-        <div className="card-resumo">
-          <div className="card-resumo-topo">
-            <span className="status-dot dot-laranja" aria-hidden="true"></span>
-            <span>Tarefas Pendentes</span>
+        <button
+          type="button"
+          className="ov-btn-quadro"
+          onClick={irParaProjetos}
+        >
+          <span>Ver projetos</span>
+          <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
+        </button>
+      </header>
+
+      {/* Faixa compacta de telemetria operacional */}
+      <section className="ov-telemetria" aria-label="Indicadores operacionais">
+        <div className="ov-metrica">
+          <div className="ov-metrica-topo">
+            <span className="ov-metrica-rotulo">Entregas ativas</span>
+            {atrasadosCount > 0 ? (
+              <span className="ov-status-alerta">
+                <AlertCircle size={12} strokeWidth={2} aria-hidden="true" />
+                {atrasadosCount}{' '}
+                {atrasadosCount === 1 ? 'em atraso' : 'em atraso'}
+              </span>
+            ) : (
+              <span className="ov-status-ok">
+                <CheckCircle2 size={12} strokeWidth={2} aria-hidden="true" />
+                Em dia
+              </span>
+            )}
           </div>
-          <strong>{tarefasPendentes}</strong>
+
+          <div className="ov-metrica-numeros">
+            <strong className="ov-numero">{emAndamento.length}</strong>
+            <span className="ov-metrica-contexto">
+              de {projetos.length} no portfólio
+            </span>
+          </div>
+
+          <div className="ov-trilha-segmentada" aria-hidden="true">
+            {emDiaCount > 0 && (
+              <span
+                className="ov-seg ov-seg-ativo"
+                style={{ flex: emDiaCount }}
+              />
+            )}
+            {atrasadosCount > 0 && (
+              <span
+                className="ov-seg ov-seg-atraso"
+                style={{ flex: atrasadosCount }}
+              />
+            )}
+            {entreguesCount > 0 && (
+              <span
+                className="ov-seg ov-seg-entregue"
+                style={{ flex: entreguesCount }}
+              />
+            )}
+          </div>
         </div>
 
-        <div className="card-resumo">
-          <div className="card-resumo-topo">
-            <span className="status-dot dot-verde" aria-hidden="true"></span>
-            <span>Projetos Concluídos</span>
+        <div className="ov-metrica">
+          <div className="ov-metrica-topo">
+            <span className="ov-metrica-rotulo">Backlog de tarefas</span>
+            <span className="ov-metrica-taxa">{taxaTarefas}% concluído</span>
           </div>
-          <strong>{projetosConcluidos}</strong>
+
+          <div className="ov-metrica-numeros">
+            <strong className="ov-numero">{tarefasPendentes}</strong>
+            <span className="ov-metrica-contexto">
+              pendentes · {tarefasConcluidas} concluídas
+            </span>
+          </div>
+
+          <div className="ov-trilha" aria-hidden="true">
+            <span
+              className="ov-trilha-preenchimento ov-preenchimento-concluido"
+              style={{ width: `${taxaTarefas}%` }}
+            />
+          </div>
         </div>
-      </div>
 
-      {/* Colunas Inferiores */}
-      <div className="colunas-dashboard">
-        {/* Coluna da Esquerda: Entregas + Feed abaixo */}
-        <div className="coluna-esquerda">
-          <div className="card-painel">
-            <div className="painel-topo">
-              <h2>Entregas em Andamento</h2>
-              <button className="botao-link" onClick={irParaProjetos}>
-                Ver todos os projetos →
-              </button>
-            </div>
-
-            <div className="lista-simples">
-              {projetosOrdenados.length === 0 && (
-                <p className="sem-comentarios">
-                  Nenhuma entrega em andamento.
-                </p>
-              )}
-              {projetosOrdenados.map((projeto) => {
-                const atrasado = estaAtrasado(projeto);
-                const progressoAtual = projeto.progresso ?? 0;
-
-                return (
-                  <div key={projeto.id} className="item-lista">
-                    <div className="item-lista-topo">
-                      <div className="item-lista-info">
-                        <p className="item-titulo">{projeto.nome}</p>
-                        <p className="item-subtitulo">
-                          {projeto.gerente} •{' '}
-                          <span
-                            className={
-                              atrasado
-                                ? 'data-entrega data-atrasada'
-                                : 'data-entrega'
-                            }
-                          >
-                            <Calendar size={12} aria-hidden="true" />
-                            {projeto.dataEntrega}
-                            {atrasado && (
-                              <span className="indicador-atraso">Atrasado</span>
-                            )}
-                          </span>{' '}
-                          • <span className="valor-monetario">{projeto.preco}</span>
-                        </p>
-                      </div>
-
-                      <div className="item-direita">
-                        <PrioridadeBadge prioridade={projeto.prioridade} />
-                        <Badge status={projeto.status} />
-                      </div>
-                    </div>
-
-                    <div className="item-progresso">
-                      <progress
-                        className="barra-progresso-fina"
-                        value={progressoAtual}
-                        max={100}
-                        aria-label={`Progresso de ${projeto.nome}`}
-                      />
-                      <span className="porcentagem">{progressoAtual}%</span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+        <div className="ov-metrica">
+          <div className="ov-metrica-topo">
+            <span className="ov-metrica-rotulo">Projetos entregues</span>
+            <span className="ov-metrica-taxa">{taxaEntrega}% do total</span>
           </div>
 
-          {/* Feed abaixo das Entregas em Andamento */}
-          <div className="card-painel">
-            <div className="painel-topo">
-              <h2>Feed de Atividades</h2>
-            </div>
+          <div className="ov-metrica-numeros">
+            <strong className="ov-numero">{entreguesCount}</strong>
+            <span className="ov-metrica-contexto">
+              {entreguesCount === 1
+                ? 'entrega finalizada'
+                : 'entregas finalizadas'}
+            </span>
+          </div>
 
-            <form className="form-postar-feed" onSubmit={handlePublicarFeed}>
-              <div className="aba-usuario-logado">
-                <span className="avatar-mini" aria-hidden="true">
-                  {obterIniciais(usuarioAtual)}
-                </span>
-                <span>
-                  Publicando como <strong>{usuarioAtual}</strong>
-                </span>
+          <div className="ov-trilha" aria-hidden="true">
+            <span
+              className="ov-trilha-preenchimento ov-preenchimento-concluido"
+              style={{ width: `${taxaEntrega}%` }}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Tabela estruturada de Entregas em Andamento */}
+      <section className="ov-painel" aria-labelledby="ov-titulo-entregas">
+        <div className="ov-painel-topo">
+          <div className="ov-titulo-grupo">
+            <h2 id="ov-titulo-entregas">Entregas em andamento</h2>
+            <span className="ov-contador">{entregasFiltradas.length}</span>
+          </div>
+
+          <div className="ov-filtros-inline" role="tablist" aria-label="Filtrar entregas">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={filtroEntregas === 'todas'}
+              className={
+                filtroEntregas === 'todas' ? 'ov-chip-filtro ativo' : 'ov-chip-filtro'
+              }
+              onClick={() => setFiltroEntregas('todas')}
+            >
+              Todas <span>{emAndamento.length}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={filtroEntregas === 'atrasadas'}
+              className={
+                filtroEntregas === 'atrasadas'
+                  ? 'ov-chip-filtro ativo'
+                  : 'ov-chip-filtro'
+              }
+              onClick={() => setFiltroEntregas('atrasadas')}
+            >
+              Em atraso <span>{atrasadosCount}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={filtroEntregas === 'alta'}
+              className={
+                filtroEntregas === 'alta' ? 'ov-chip-filtro ativo' : 'ov-chip-filtro'
+              }
+              onClick={() => setFiltroEntregas('alta')}
+            >
+              Alta prioridade <span>{altaPrioCount}</span>
+            </button>
+          </div>
+        </div>
+
+        {entregasFiltradas.length === 0 ? (
+          <div className="ov-vazio">
+            Nenhuma entrega corresponde ao filtro selecionado.
+          </div>
+        ) : (
+          <div className="ov-tabela-wrap">
+            <div className="ov-grid-entregas" role="table" aria-label="Entregas em andamento">
+              <div className="ov-grid-cabecalho" role="row">
+                <span role="columnheader">Projeto / Cliente</span>
+                <span role="columnheader">Responsável</span>
+                <span role="columnheader">Prazo</span>
+                <span role="columnheader">Prioridade / Execução</span>
               </div>
 
+              <div className="ov-grid-corpo" role="rowgroup">
+                {entregasFiltradas.map((projeto) => {
+                  const atrasado = estaAtrasado(projeto);
+                  const progresso = projeto.progresso ?? 0;
+                  const prioSlug =
+                    projeto.prioridade === 'Alta'
+                      ? 'alta'
+                      : projeto.prioridade === 'Baixa'
+                        ? 'baixa'
+                        : 'media';
+
+                  return (
+                    <div
+                      key={projeto.id}
+                      role="row"
+                      className="ov-linha-projeto"
+                      onClick={(e) => handleCliqueLinhaEntrega(e, projeto)}
+                    >
+                      <div role="cell" className="ov-celula-projeto">
+                        <button
+                          type="button"
+                          className="ov-projeto-link"
+                          onClick={() => onAbrirProjeto?.(projeto)}
+                        >
+                          {projeto.nome}
+                        </button>
+                        <span className="ov-projeto-cliente" title={projeto.cliente}>
+                          {projeto.cliente}
+                        </span>
+                      </div>
+
+                      <div role="cell" className="ov-responsavel">
+                        <span className="ov-monograma" aria-hidden="true">
+                          {obterIniciais(projeto.gerente)}
+                        </span>
+                        <span
+                          className="ov-responsavel-nome"
+                          title={projeto.gerente}
+                        >
+                          {obterNomeCurto(projeto.gerente)}
+                        </span>
+                      </div>
+
+                      <div role="cell" className="ov-prazo">
+                        <span className="ov-data">{projeto.dataEntrega}</span>
+                        {atrasado && (
+                          <span className="ov-tag-atraso">Atrasado</span>
+                        )}
+                      </div>
+
+                      <div role="cell" className="ov-prio-execucao">
+                        <span className={`ov-prioridade ov-prio-${prioSlug}`}>
+                          <span className="ov-prio-barra" aria-hidden="true" />
+                          {projeto.prioridade}
+                        </span>
+
+                        <div className="ov-execucao">
+                          <progress
+                            className="barra-progresso-fina ov-barra-compacta"
+                            value={progresso}
+                            max={100}
+                            aria-label={`Progresso de ${projeto.nome}`}
+                          />
+                          <span className="ov-pct">{progresso}%</span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* Área inferior em 2 colunas: Mural de Atualizações + Alocação da Equipe */}
+      <div className="ov-inferior">
+        <section className="ov-painel" aria-labelledby="ov-titulo-feed">
+          <div className="ov-painel-topo">
+            <div className="ov-titulo-grupo">
+              <h2 id="ov-titulo-feed">Mural de atualizações</h2>
+            </div>
+          </div>
+
+          <form className="ov-composer" onSubmit={handlePublicarFeed}>
+            <span className="ov-monograma ov-monograma-eu" aria-hidden="true">
+              {obterIniciais(usuarioAtual)}
+            </span>
+
+            <div className="ov-composer-corpo">
               <label htmlFor="novo-post-feed" className="sr-only">
-                Publicar atualização no feed
+                Publicar atualização no mural
               </label>
               <textarea
                 id="novo-post-feed"
                 name="novoPost"
                 rows={2}
-                placeholder="Compartilhe uma atualização no feed... (Enter para publicar)"
+                placeholder="Escreva uma atualização..."
                 value={novoPost}
                 onChange={(e) => setNovoPost(e.target.value)}
                 onKeyDown={handleKeyDownNovoPost}
               />
-              <button type="submit" className="botao-publicar-feed">
-                Publicar no Feed
-              </button>
-            </form>
+              <div className="ov-composer-acoes">
+                <button
+                  type="submit"
+                  className="ov-btn-primario"
+                  disabled={!novoPost.trim()}
+                >
+                  Publicar
+                </button>
+              </div>
+            </div>
+          </form>
 
-            <div className="lista-simples">
-              {feedAtividades.map((item) => {
-                const aberto = !!comentariosAbertos[item.id];
-                const totalComentarios = item.comentarios?.length ?? 0;
+          <div className="ov-timeline">
+            {feedAtividades.map((item, idx) => {
+              const aberto = !!comentariosAbertos[item.id];
+              const totalComentarios = item.comentarios?.length ?? 0;
+              const cargoAutor = CARGO_POR_NOME[item.autor.toLowerCase()];
+              const ehUltimo = idx === feedAtividades.length - 1;
+              const primeiroNome = item.autor.split(' ')[0];
 
-                return (
-                  <div key={item.id} className="item-feed">
-                    {/* Aba acima da publicação com o nome completo de quem fez */}
-                    <div className="aba-autor-publicacao">
-                      <div className="aba-autor-esquerda">
-                        <span className="avatar-mini" aria-hidden="true">
-                          {obterIniciais(item.autor)}
-                        </span>
-                        <span className="nome-autor-completo">{item.autor}</span>
+              return (
+                <article key={item.id} className="ov-post">
+                  <div className="ov-post-trilho" aria-hidden="true">
+                    <span className="ov-monograma">
+                      {obterIniciais(item.autor)}
+                    </span>
+                    {!ehUltimo && <span className="ov-linha-trilho" />}
+                  </div>
+
+                  <div className="ov-post-corpo">
+                    <header className="ov-post-topo">
+                      <div className="ov-post-autor-grupo">
+                        <strong className="ov-post-autor" title={item.autor}>
+                          {obterNomeCurto(item.autor)}
+                        </strong>
+                        {cargoAutor && (
+                          <span className="ov-post-cargo">{cargoAutor}</span>
+                        )}
                       </div>
-                      <span className="item-subtitulo">{item.tempo}</span>
-                    </div>
+                      <span className="ov-post-tempo">{item.tempo}</span>
+                    </header>
 
-                    <div className="corpo-publicacao-feed">
-                      <p className="item-titulo">{item.texto}</p>
-                    </div>
+                    <p className="ov-post-texto">{item.texto}</p>
 
-                    <div className="acoes-feed">
+                    <div className="ov-post-acoes">
                       <button
                         type="button"
                         className={
-                          item.curtido ? 'btn-acao-feed curtido' : 'btn-acao-feed'
+                          item.curtido
+                            ? 'ov-acao-btn curtido'
+                            : 'ov-acao-btn'
                         }
                         aria-pressed={item.curtido}
                         onClick={() => onCurtirFeed(item.id)}
                       >
-                        <span aria-hidden="true">{item.curtido ? '♥' : '♡'}</span>
-                        <span>
-                          {item.curtido ? 'Curtido' : 'Curtir'} ({item.curtidas})
-                        </span>
+                        <Heart
+                          size={13}
+                          strokeWidth={1.75}
+                          fill={item.curtido ? 'currentColor' : 'none'}
+                          aria-hidden="true"
+                        />
+                        <span>{item.curtidas}</span>
                       </button>
 
                       <button
                         type="button"
                         className={
-                          aberto ? 'btn-acao-feed ativo' : 'btn-acao-feed'
+                          aberto ? 'ov-acao-btn ativo' : 'ov-acao-btn'
                         }
                         aria-expanded={aberto}
                         aria-controls={`comentarios-feed-${item.id}`}
-                        onClick={() => alternarAbaComentarios(item.id)}
+                        onClick={() => alternarComentarios(item.id)}
                       >
-                        <span aria-hidden="true">💬</span>
-                        <span>Comentar ({totalComentarios})</span>
+                        <MessageSquare
+                          size={13}
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                        <span>
+                          {totalComentarios > 0
+                            ? `${totalComentarios} ${totalComentarios === 1 ? 'resposta' : 'respostas'}`
+                            : 'Responder'}
+                        </span>
                       </button>
                     </div>
 
                     {aberto && (
                       <div
                         id={`comentarios-feed-${item.id}`}
-                        className="area-comentarios-feed"
+                        className="ov-respostas"
                       >
-                        {totalComentarios > 0 ? (
-                          <div className="lista-comentarios-feed">
-                            {item.comentarios.map((comentario) => (
-                              <div
-                                key={comentario.id}
-                                className="comentario-card-feed"
-                              >
-                                {/* Aba acima de cada comentário com o nome completo de quem fez */}
-                                <div className="aba-autor-comentario">
-                                  <div className="aba-autor-esquerda">
-                                    <span className="avatar-mini avatar-comentario" aria-hidden="true">
-                                      {obterIniciais(comentario.autor)}
-                                    </span>
-                                    <strong>{comentario.autor}</strong>
+                        {totalComentarios > 0 && (
+                          <div className="ov-respostas-lista">
+                            {item.comentarios.map((c) => (
+                              <div key={c.id} className="ov-resposta-item">
+                                <span
+                                  className="ov-monograma ov-monograma-mini"
+                                  aria-hidden="true"
+                                >
+                                  {obterIniciais(c.autor)}
+                                </span>
+
+                                <div className="ov-resposta-conteudo">
+                                  <div className="ov-resposta-topo">
+                                    <strong title={c.autor}>
+                                      {obterNomeCurto(c.autor)}
+                                    </strong>
+                                    <span>{c.tempo}</span>
                                   </div>
-                                  <span>{comentario.tempo}</span>
-                                </div>
-
-                                <div className="comentario-corpo-linha">
-                                  <p>{comentario.texto}</p>
-
-                                  <button
-                                    type="button"
-                                    className={
-                                      comentario.curtido
-                                        ? 'btn-curtir-comentario curtido'
-                                        : 'btn-curtir-comentario'
-                                    }
-                                    aria-pressed={comentario.curtido}
-                                    aria-label={`Curtir comentário de ${comentario.autor}`}
-                                    onClick={() =>
-                                      onCurtirComentario(item.id, comentario.id)
-                                    }
-                                  >
-                                    <span aria-hidden="true">
-                                      {comentario.curtido ? '♥' : '♡'}
-                                    </span>{' '}
-                                    {comentario.curtidas}
-                                  </button>
+                                  <div className="ov-resposta-linha">
+                                    <p>{c.texto}</p>
+                                    <button
+                                      type="button"
+                                      className={
+                                        c.curtido
+                                          ? 'ov-curtir-mini curtido'
+                                          : 'ov-curtir-mini'
+                                      }
+                                      aria-pressed={c.curtido}
+                                      aria-label={`Curtir resposta de ${c.autor}`}
+                                      onClick={() =>
+                                        onCurtirComentario(item.id, c.id)
+                                      }
+                                    >
+                                      <Heart
+                                        size={11}
+                                        strokeWidth={1.75}
+                                        fill={c.curtido ? 'currentColor' : 'none'}
+                                        aria-hidden="true"
+                                      />
+                                      <span>{c.curtidas}</span>
+                                    </button>
+                                  </div>
                                 </div>
                               </div>
                             ))}
                           </div>
-                        ) : (
-                          <p className="sem-comentarios">
-                            Nenhum comentário ainda. Seja o primeiro a comentar!
-                          </p>
                         )}
 
                         <form
-                          className="form-comentar-item"
+                          className="ov-form-resposta"
                           onSubmit={(e) => handleEnviarComentario(e, item.id)}
                         >
-                          <div className="aba-usuario-logado aba-usuario-comentario">
-                            <span className="avatar-mini avatar-comentario" aria-hidden="true">
-                              {obterIniciais(usuarioAtual)}
-                            </span>
-                            <span>
-                              Comentando como <strong>{usuarioAtual}</strong>
-                            </span>
-                          </div>
-
-                          <div className="linha-input-comentario">
-                            <label
-                              htmlFor={`input-comentario-${item.id}`}
-                              className="sr-only"
-                            >
-                              Adicionar comentário na publicação de {item.autor}
-                            </label>
-                            <input
-                              id={`input-comentario-${item.id}`}
-                              name="comentario"
-                              type="text"
-                              placeholder="Escreva um comentário..."
-                              value={textoComentarios[item.id] || ''}
-                              onChange={(e) =>
-                                setTextoComentarios((atuais) => ({
-                                  ...atuais,
-                                  [item.id]: e.target.value,
-                                }))
-                              }
-                            />
-                            <button type="submit" className="botao-enviar-comentario">
-                              Enviar
-                            </button>
-                          </div>
+                          <label
+                            htmlFor={`input-comentario-${item.id}`}
+                            className="sr-only"
+                          >
+                            Responder publicação de {item.autor}
+                          </label>
+                          <input
+                            id={`input-comentario-${item.id}`}
+                            name="comentario"
+                            type="text"
+                            placeholder={`Responder a ${primeiroNome}...`}
+                            value={textoComentarios[item.id] || ''}
+                            onChange={(e) =>
+                              setTextoComentarios((atuais) => ({
+                                ...atuais,
+                                [item.id]: e.target.value,
+                              }))
+                            }
+                          />
+                          <button
+                            type="submit"
+                            className="ov-btn-secundario"
+                            disabled={
+                              !(textoComentarios[item.id] || '').trim()
+                            }
+                          >
+                            Enviar
+                          </button>
                         </form>
                       </div>
                     )}
                   </div>
-                );
-              })}
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Coluna Direita: Alocação da Equipe */}
+        <aside className="ov-painel" aria-labelledby="ov-titulo-equipe">
+          <div className="ov-painel-topo">
+            <div className="ov-titulo-grupo">
+              <h2 id="ov-titulo-equipe">Alocação da equipe</h2>
             </div>
           </div>
-        </div>
 
-        {/* Coluna da Direita: Equipe Alocada */}
-        <div className="coluna-direita">
-          <div className="card-painel">
-            <div className="painel-topo">
-              <h2>Equipe Alocada</h2>
-            </div>
+          <div className="ov-equipe-lista">
+            {equipe.map((membro) => {
+              const ehUsuarioAtual =
+                membro.nome.toLowerCase() === usuarioAtual.toLowerCase();
 
-            <div className="lista-simples">
-              {equipe.map((membro) => (
-                <div key={membro.id} className="item-equipe">
-                  <div className="item-equipe-topo">
-                    <div className="membro-esquerda">
-                      <div className="avatar">{membro.iniciais}</div>
-                      <div>
-                        <p className="item-titulo">{membro.nome}</p>
-                        <p className="item-subtitulo">{membro.cargo}</p>
+              return (
+                <div key={membro.id} className="ov-membro">
+                  <div className="ov-membro-topo">
+                    <div className="ov-membro-id">
+                      <span
+                        className={
+                          ehUsuarioAtual
+                            ? 'ov-monograma ov-monograma-eu'
+                            : 'ov-monograma'
+                        }
+                        aria-hidden="true"
+                      >
+                        {membro.iniciais}
+                      </span>
+                      <div className="ov-membro-textos">
+                        <div className="ov-membro-nome-linha">
+                          <span className="ov-membro-nome" title={membro.nome}>
+                            {obterNomeCurto(membro.nome)}
+                          </span>
+                          {ehUsuarioAtual && (
+                            <span className="ov-tag-voce">você</span>
+                          )}
+                        </div>
+                        <span className="ov-membro-cargo">{membro.cargo}</span>
                       </div>
                     </div>
 
-                    <span className="tag-tarefas">{membro.tarefas}</span>
+                    <span className="ov-carga-texto">
+                      {membro.ativosCount}{' '}
+                      {membro.ativosCount === 1 ? 'ativo' : 'ativos'}
+                    </span>
                   </div>
 
-                  <div className="projetos-membro">
-                    <span className="label-projetos-membro">Projetos:</span>
-                    <div className="lista-projetos-membro">
-                      {membro.projetosTrabalhando.map((nomeProjeto) => (
-                        <span key={nomeProjeto} className="tag-projeto-membro">
-                          {nomeProjeto}
-                        </span>
-                      ))}
+                  {membro.projetosAlocados.length > 0 && (
+                    <div className="ov-membro-projetos">
+                      {membro.projetosAlocados.map((proj) => {
+                        const concluido = proj.status === 'Entregue';
+                        const refProjeto = projetosPorNome.get(proj.nome) ?? proj;
+                        return (
+                          <button
+                            key={proj.id}
+                            type="button"
+                            className={
+                              concluido
+                                ? 'ov-chip-projeto concluido'
+                                : 'ov-chip-projeto'
+                            }
+                            title={`Abrir ${proj.nome} (${proj.status})`}
+                            onClick={() => onAbrirProjeto?.(refProjeto)}
+                          >
+                            <span>{proj.nome}</span>
+                          </button>
+                        );
+                      })}
                     </div>
-                  </div>
+                  )}
                 </div>
-              ))}
-            </div>
+              );
+            })}
           </div>
-        </div>
+        </aside>
       </div>
     </div>
   );
